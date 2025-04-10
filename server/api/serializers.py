@@ -1,0 +1,21 @@
+from rest_framework import serializers
+from .models import Game
+    
+class GameSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Game
+        fields = (
+            'name',
+            'description',
+            'release_date',
+            'price',
+            'client_visibility',
+            'steam_id'
+        )
+
+    def validate_price(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "Price must be greater than 0."
+            )
+        return value

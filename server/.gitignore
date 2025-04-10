@@ -1,2 +1,10 @@
 env/
 .env
+
+silke3/__pycache__/
+api/management/__pycache__/
+api/__pycache__/
+*.pyc
+*.pyo
+
+api/migrations/
