@@ -9,7 +9,7 @@ export const gameSchema = z
     price: z.coerce.number().nonnegative("Price should be positive."),
     image: z.any().optional(),
     client_visibility: z.boolean(),
-    steam_id: z.number().int().nonnegative(),
+    steam_id: z.number().int().nonnegative().nullish(),
   })
 
 export type gameType = z.infer<typeof gameSchema>;

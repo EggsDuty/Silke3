@@ -3,7 +3,7 @@ import { gameSchema, gameType } from "../components/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "react-router";
 import { useEffect, useState } from "react";
-import { Description, Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 
 function DeveloperGameEditPage() {
   const { id } = useParams();
@@ -82,6 +82,7 @@ function DeveloperGameEditPage() {
           <input
             {...register("price")}
             type="number"
+            placeholder="0.00"
             step={0.01}
             className="border bg-white p-1"
           >
@@ -106,6 +107,7 @@ function DeveloperGameEditPage() {
           <input
             {...register("steam_id")}
             type="number"
+            placeholder="123456"
             className="border bg-white p-1"
           >
           </input>

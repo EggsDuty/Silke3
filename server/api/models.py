@@ -7,7 +7,7 @@ class Game(models.Model):
     price = models.DecimalField(max_digits=7, decimal_places=2)
     image = models.ImageField(upload_to='gameImages/', blank=True, null=True)
     client_visibility = models.BooleanField(default=False)
-    steam_id = models.PositiveIntegerField(blank=True)
+    steam_id = models.PositiveIntegerField(blank=True, null=True)
 
     def __str__(self):
         return f"{self.steam_id} {self.name}"
