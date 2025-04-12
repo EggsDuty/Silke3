@@ -11,7 +11,7 @@ def game_list(request):
     serializer = GameSerializer(games, many=True)
     return Response(serializer.data)
 
-@api_view(['GET', 'DELETE'])
+@api_view(['GET'])
 def game_detail(request, pk):
     game = get_object_or_404(Game, pk=pk)
     serializer = GameSerializer(game)
@@ -27,4 +27,11 @@ def game_delete(request, pk):
     game.delete()
     return Response({'message': 'Game deleted successfully'}, status=status.HTTP_204_NO_CONTENT)
 
-    
+@api_view(['PUT'])
+def game_update(request, pk):
+    game = Game.objects.get(pk=pk)
+    serializer = GameSerializer(game, data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
