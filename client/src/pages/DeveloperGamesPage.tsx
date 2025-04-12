@@ -66,13 +66,31 @@ function DeveloperGamesPage() {
         setDeletePopupOpen(true);
     }
 
+    function openGame(id: number) {
+        navigate(`/games/${id}`);
+    }
+
     return (
         <>
             <h1 className="text-4xl text-gray-300 font-bold text-center mt-5">Developer Games Page</h1>
-            <div className="w-max m-auto mt-20">
-                <div className="flex flex-row border font-bold text-gray-300 bg-black/60 rounded-md px-4 py-1 w-max items-center my-3 mr-0 ml-auto cursor-pointer" onClick={openAddGamePage}>
-                    <p className="align-middle inline-block font-mono text-lg">Add game</p>
-                    <PlusCircleIcon className="cursor-pointer h-7 ml-1 text-green-200" />
+            <div className="px-40 mt-20 text-gray-300 text-xl w-max">
+                <h2 className="text-4xl font-bold">Gearbox</h2>
+                <p className="mt-2"><b>Established:</b> 16 Feb, 1999</p>
+                <p className=""><b>Country:</b> USA</p>
+                <hr className="mb-3 mt-5" />
+                <p className="w-[50vw]">We are an award-winning developer of interactive entertainment based near
+                    dallas, texas. Founded in february 1999 by game industry veterans and led to
+                    this day by its founding developers, gearbox software has distinguished itself
+                    as one of the most respected and recognized video game makers in the world.</p>
+                <hr className="mb-3 mt-5" />
+            </div>
+            <div className="w-max ml-40 mt-10">
+                <div className="flex flex-row justify-center">
+                    <p className="text-gray-300 text-xl font-bold py-1 my-3">Games</p>
+                    <div className="flex flex-row border font-bold text-gray-300 bg-black/60 rounded-md px-4 py-1 w-max items-center my-3 mr-0 ml-auto cursor-pointer" onClick={openAddGamePage}>
+                        <p className="align-middle inline-block font-mono text-lg">Add game</p>
+                        <PlusCircleIcon className="cursor-pointer h-7 ml-1 text-green-200" />
+                    </div>
                 </div>
                 <table className="border-collapse text-gray-300 text-lg m-auto font-mono min-w-[1100px]">
                     <thead>
@@ -90,7 +108,7 @@ function DeveloperGamesPage() {
                         {developerGames.length > 0 && developerGames.map((game) => (
                             <tr key={game.id}>
                                 <td className="border px-2 py-1">{game.steam_id}</td>
-                                <td className="border px-2 py-1">{game.name}</td>
+                                <td onClick={() => openGame(game.id)} className="border px-2 py-1"><span className="text-purple-300 hover:text-purple-200 cursor-pointer">{game.name}</span></td>
                                 <td className="border px-2 py-1">{game.release_date}</td>
                                 <td className="border px-2 py-1">{game.price}</td>
                                 <td className="border px-2 py-1 text-center">{game.client_visibility ? <CheckIcon className="h-8 block m-auto text-green-200" /> : <XMarkIcon className="h-10 block m-auto text-red-300" />}</td>
