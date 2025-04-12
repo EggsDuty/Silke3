@@ -2,6 +2,7 @@ from django.shortcuts import get_object_or_404
 from api.serializers import GameSerializer
 from api.models import Game
 from rest_framework.response import Response
+from rest_framework import status
 from rest_framework.decorators import api_view
 
 @api_view(['GET'])
@@ -10,8 +11,20 @@ def game_list(request):
     serializer = GameSerializer(games, many=True)
     return Response(serializer.data)
 
-@api_view(['GET'])
+@api_view(['GET', 'DELETE'])
 def game_detail(request, pk):
     game = get_object_or_404(Game, pk=pk)
     serializer = GameSerializer(game)
     return Response(serializer.data)
+
+@api_view(['DELETE'])
+def game_delete(request, pk):
+    try:
+        game = Game.objects.get(pk=pk)
+    except:
+        return Response({'error': 'Game not found'}, status=status.HTTP_404_NOT_FOUND)
+    
+    game.delete()
+    return Response({'message': 'Game deleted successfully'}, status=status.HTTP_204_NO_CONTENT)
+
+    

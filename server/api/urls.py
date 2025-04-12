@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('games/', views.game_list),
-    path('games/<int:pk>/', views.game_detail),
+    path('developer/games/', views.game_list),
+    path('developer/games/<int:pk>/', views.game_detail),
+    path('developer/games/<int:pk>/delete', views.game_delete),
 ]

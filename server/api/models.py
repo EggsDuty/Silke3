@@ -10,4 +10,4 @@ class Game(models.Model):
     steam_id = models.PositiveIntegerField(blank=True)
 
     def __str__(self):
-        print(f"{self.steam_id} {self.name}")
+        return f"{self.steam_id} {self.name}"
