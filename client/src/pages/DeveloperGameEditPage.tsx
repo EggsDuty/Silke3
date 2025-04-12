@@ -41,15 +41,15 @@ function DeveloperGameEditPage() {
 
   return (
     <>
-      <h1>Developer game edit page</h1>
-      <form className="flex flex-col space-y-4 bg-gray-300 m-auto mt-20 rounded-lg w-[50vw] p-5" onSubmit={handleSubmit(onSubmit)}>
-        <div className="flex flex-col space-y-2">
+      <h1 className="text-4xl text-gray-300 font-bold text-center mt-5">Developer Game Edit Page</h1>
+      <form className="flex flex-col space-y-4 text-gray-300 text-lg m-auto w-max pl-10 border-l-2 font-mono font-bold mt-20" onSubmit={handleSubmit(onSubmit)}>
+        <div className="flex flex-col space-y-2 text-gray-300 w-[50vw]">
           <label>Name</label>
           <input
             {...register("name")}
             type="text"
             placeholder="Name"
-            className="border bg-white p-1"
+            className="border p-1 bg-black/50 rounded-sm"
           >
           </input>
           {errors.name && (
@@ -62,7 +62,7 @@ function DeveloperGameEditPage() {
           <textarea
             {...register("description")}
             placeholder="This game..."
-            className="border bg-white p-1"
+            className="border p-1 bg-black/50 rounded-sm"
           >
           </textarea>
         </div>
@@ -72,7 +72,7 @@ function DeveloperGameEditPage() {
           <input
             {...register("release_date")}
             type="date"
-            className="border bg-white p-1"
+            className="border p-1 bg-black/50 rounded-sm"
           >
           </input>
         </div>
@@ -84,7 +84,7 @@ function DeveloperGameEditPage() {
             type="number"
             placeholder="0.00"
             step={0.01}
-            className="border bg-white p-1"
+            className="border p-1 bg-black/50 rounded-sm"
           >
           </input>
         </div>
@@ -108,18 +108,18 @@ function DeveloperGameEditPage() {
             {...register("steam_id")}
             type="number"
             placeholder="123456"
-            className="border bg-white p-1"
+            className="border p-1 bg-black/50 rounded-sm"
           >
           </input>
         </div>
 
-        <button disabled={isSubmitting} className="bg-green-300 mt-3 px-2 py-1 text-xl border cursor-pointer text-center w-20 rounded-md disabled:bg-green-100 disabled:cursor-not-allowed" type="submit">Save</button>
+        <button disabled={isSubmitting} className="bg-emerald-800/80 hover:bg-emerald-800/60 mt-3 px-3 py-1 text-xl border cursor-pointer text-center w-20 rounded-md disabled:bg-green-100 disabled:cursor-not-allowed" type="submit">Save</button>
       </form>
       <Dialog open={updatedPopupOpen} onClose={() => setUpdatedPopupOpen(false)}>
         <div className="fixed inset-0 flex w-screen items-center justify-center p-4 z-10">
-          <DialogPanel className="max-w-lg space-y-4 border bg-white p-12">
+          <DialogPanel className="w-lg space-y-4 border bg-gray-400 p-12 flex items-center flex-col">
             <DialogTitle className="font-bold">Game Updated</DialogTitle>
-            <button onClick={() => setUpdatedPopupOpen(false)} className="px-2 py-1 border cursor-pointer mt-4">Close</button>
+            <button onClick={() => setUpdatedPopupOpen(false)} className="px-3 py-1 border bg-gray-500 rounded-md cursor-pointer mt-4">Close</button>
           </DialogPanel>
         </div>
       </Dialog>
