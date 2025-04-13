@@ -14,7 +14,7 @@ function DeveloperGameEditPage() {
     resolver: zodResolver(gameSchema)
   });
 
-  async function getGame() {
+  async function retrieveAllGameInfo() {
     const response = await fetch(`http://localhost:8000/developer/games/${id}`);
     if (response.ok) {
       const json = await response.json();
@@ -24,10 +24,10 @@ function DeveloperGameEditPage() {
   }
 
   useEffect(() => {
-    getGame();
+    retrieveAllGameInfo();
   }, []);
 
-  async function onSubmit(game: gameType) {
+  async function saveEditedGameInfo(game: gameType) {
     await fetch(`http://localhost:8000/developer/games/${id}/update`, {
       headers: {
         'Content-Type': 'application/json'
@@ -42,7 +42,7 @@ function DeveloperGameEditPage() {
   return (
     <>
       <h1 className="text-4xl text-gray-300 font-bold text-center mt-5">Developer Game Edit Page</h1>
-      <form className="flex flex-col space-y-4 text-gray-300 text-lg m-auto w-max pl-10 border-l-2 font-mono font-bold mt-20" onSubmit={handleSubmit(onSubmit)}>
+      <form className="flex flex-col space-y-4 text-gray-300 text-lg m-auto w-max pl-10 border-l-2 font-mono font-bold mt-20" onSubmit={handleSubmit(saveEditedGameInfo)}>
         <div className="flex flex-col space-y-2 text-gray-300 w-[50vw]">
           <label>Name</label>
           <input
