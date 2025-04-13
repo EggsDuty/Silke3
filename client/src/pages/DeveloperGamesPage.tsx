@@ -18,7 +18,7 @@ function DeveloperGamesPage() {
     const [gameDeletedPopupOpen, setGameDeletedPopupOpen] = useState(false);
     const [developerGames, setDeveloperGames] = useState<gameType[]>([]);
 
-    async function retrieveDeveloperGames() {
+    async function retrieveAllDeveloperInfo() {
         const response = await fetch('http://localhost:8000/developer/games');
         if (response.ok) {
             const json = await response.json()
@@ -29,7 +29,7 @@ function DeveloperGamesPage() {
     }
 
     useEffect(() => {
-        retrieveDeveloperGames();
+        retrieveAllDeveloperInfo();
     }, []);
 
     function openGameEditPage(id: number) {
@@ -40,9 +40,7 @@ function DeveloperGamesPage() {
         navigate('/developer/games/create');
     }
 
-    async function deleteGame(id: number) {
-        await fetch(`http://localhost:8000/developer/games/${id}/delete`, { method: 'DELETE' });
-        closeGameDeletionPopup();
+    function refresh() {
         setDeveloperGames((prev) => {
             const otherGames: gameType[] = [];
             for (const game of prev) {
@@ -52,7 +50,13 @@ function DeveloperGamesPage() {
             }
 
             return otherGames;
-        })
+        });
+    }
+
+    async function deleteGame(id: number) {
+        await fetch(`http://localhost:8000/developer/games/${id}/delete`, { method: 'DELETE' });
+        closeGameDeletionPopup();
+        refresh();
         setGameDeletedPopupOpen(true);
     }
 
@@ -68,6 +72,10 @@ function DeveloperGamesPage() {
 
     function openGame(id: number) {
         navigate(`/games/${id}`);
+    }
+    
+    function hasGames(list: gameType[]): boolean {
+        return list.length > 0;
     }
 
     return (
@@ -105,7 +113,7 @@ function DeveloperGamesPage() {
                         </tr>
                     </thead>
                     <tbody>
-                        {developerGames.length > 0 && developerGames.map((game) => (
+                        {hasGames(developerGames) && developerGames.map((game) => (
                             <tr key={game.id}>
                                 <td className="border px-2 py-1">{game.steam_id}</td>
                                 <td onClick={() => openGame(game.id)} className="border px-2 py-1"><span className="text-purple-300 hover:text-purple-200 cursor-pointer">{game.name}</span></td>
@@ -118,7 +126,7 @@ function DeveloperGamesPage() {
                         ))}
                     </tbody>
                 </table>
-                {developerGames.length === 0 && <p>Developer has no games.</p>}
+                {hasGames(developerGames) === false && <p>Developer has no games.</p>}
                 <Dialog open={deletePopupOpen} onClose={closeGameDeletionPopup}>
                     <div className="fixed inset-0 flex w-screen items-center justify-center p-4 z-1">
                         <DialogPanel className="w-lg space-y-4 border bg-gray-400 p-12">

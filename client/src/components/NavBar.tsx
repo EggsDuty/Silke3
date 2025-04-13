@@ -1,8 +1,6 @@
-import { useNavigate } from "react-router";
-
 function NavBar() {
     return (
-        <div className="sticky top-0 h-15 bg-gray-600/60 flex flex-row space-x-5 items-center">
+        <div className="h-15 bg-gray-600/60 flex flex-row space-x-5 items-center">
             <div className="h-8 ml-52">
                 <button className="text-gray-300 px-10 py-1 text-xl border-r cursor-pointer hover:underline border-l">Games</button>
                 <button className="text-gray-300 px-10 py-1 text-xl border-r cursor-pointer hover:underline">My Games</button>

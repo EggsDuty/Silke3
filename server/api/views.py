@@ -6,19 +6,19 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 
 @api_view(['GET'])
-def game_list(request):
+def retrieveAllDeveloperInfo(request):
     games = Game.objects.all()
     serializer = GameSerializer(games, many=True)
     return Response(serializer.data)
 
 @api_view(['GET'])
-def game_detail(request, pk):
+def retrieveAllGameInfo(request, pk):
     game = get_object_or_404(Game, pk=pk)
     serializer = GameSerializer(game)
     return Response(serializer.data)
 
 @api_view(['DELETE'])
-def game_delete(request, pk):
+def deleteGame(request, pk):
     try:
         game = Game.objects.get(pk=pk)
     except:
@@ -28,7 +28,7 @@ def game_delete(request, pk):
     return Response({'message': 'Game deleted successfully'}, status=status.HTTP_204_NO_CONTENT)
 
 @api_view(['PUT'])
-def game_update(request, pk):
+def updateAllGameInfo(request, pk):
     game = Game.objects.get(pk=pk)
     serializer = GameSerializer(game, data=request.data)
     if serializer.is_valid():
@@ -37,7 +37,7 @@ def game_update(request, pk):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['POST'])
-def game_create(request):
+def addGame(request):
     serializer = GameSerializer(data=request.data)
     if serializer.is_valid():
         serializer.save()
