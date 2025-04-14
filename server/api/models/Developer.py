@@ -1,0 +1,8 @@
+from django.db import models
+from .User import User
+
+class Developer(User):
+    developer_name = models.CharField(max_length=50)
+    description = models.TextField(blank=True)
+    country_established = models.CharField(max_length=50, blank=True)
+    established_at = models.DateField()

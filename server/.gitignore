@@ -4,6 +4,7 @@ env/
 silke3/__pycache__/
 api/management/__pycache__/
 api/__pycache__/
+api/models/__pycache__/
 *.pyc
 *.pyo
 
