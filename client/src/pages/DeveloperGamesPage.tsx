@@ -23,7 +23,7 @@ function DeveloperGamesPage() {
         if (response.ok) {
             const json = await response.json()
 
-            const gottenGames = z.array(gameSchema).parse(json);
+            const gottenGames = z.array(gameSchema).parse(json['games']);
             setDeveloperGames(gottenGames);
         }
     }
@@ -73,7 +73,7 @@ function DeveloperGamesPage() {
     function openGame(id: number) {
         navigate(`/games/${id}`);
     }
-    
+
     function hasGames(list: gameType[]): boolean {
         return list.length > 0;
     }

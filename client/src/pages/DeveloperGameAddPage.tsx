@@ -22,7 +22,7 @@ function DeveloperGameAddPage() {
                 'Content-Type': 'application/json'
             },
             method: 'POST',
-            body: JSON.stringify(game)
+            body: JSON.stringify({ ...game, developer: '1' })
         });
 
         setCreatedPopupOpen(true);
