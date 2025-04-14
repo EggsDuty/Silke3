@@ -5,7 +5,7 @@ silke3/__pycache__/
 api/management/__pycache__/
 api/__pycache__/
 api/models/__pycache__/
+api/management/commands/__pycache__/
+api/migrations/__pycache__/
 *.pyc
 *.pyo
-
-api/migrations/

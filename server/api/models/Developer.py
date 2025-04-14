@@ -6,3 +6,6 @@ class Developer(User):
     description = models.TextField(blank=True)
     country_established = models.CharField(max_length=50, blank=True)
     established_at = models.DateField()
+
+    def __str__(self):
+        return f"{self.developer_name}"
