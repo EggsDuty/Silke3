@@ -1,0 +1,32 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "runDevelopment",
+			"runOptions": {
+				"runOn": "default"
+			},
+			"dependsOrder": "parallel",
+			"dependsOn": [
+				"run-server",
+				"run-client"
+			]
+		},
+		{
+			"label": "run-server",
+			"type": "shell",
+			"command": "cd ./server; env/Scripts/activate; python ./manage.py runserver",
+			"presentation": {
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "run-client",
+			"type": "shell",
+			"command": "cd ./client; npm run dev",
+			"presentation": {
+				"panel": "dedicated"
+			}
+		}
+	]
+}
