@@ -1,31 +1,42 @@
 import { useEffect, useState } from "react";
-import { gameSchema, gameType } from "../components/types";
+import { developerSchema, gameSchema, gameType } from "../components/types";
 import { z } from "zod";
 
 import { PencilSquareIcon, TrashIcon, CheckIcon, XMarkIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
 import { Description, Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 interface GameToBeDeleted {
     id: number,
     name: string
 }
 
+const developerNoIdSchema = developerSchema.omit({ id: true });
+type developerNoIdType = z.infer<typeof developerNoIdSchema>;
+
 function DeveloperGamesPage() {
     const navigate = useNavigate();
+    const { developerId } = useParams();
+
     const [gameToBeDeleted, setGameToBeDeleted] = useState<GameToBeDeleted | null>();
     const [deletePopupOpen, setDeletePopupOpen] = useState(false);
     const [gameDeletedPopupOpen, setGameDeletedPopupOpen] = useState(false);
+    const [developer, setDeveloper] = useState<developerNoIdType>();
     const [developerGames, setDeveloperGames] = useState<gameType[]>([]);
 
     async function retrieveAllDeveloperInfo() {
-        const response = await fetch('http://localhost:8000/developer/games');
-        if (response.ok) {
-            const json = await response.json()
+        const developerResponse = await fetch(`http://localhost:8000/developers/${developerId}`);
 
-            const gottenGames = z.array(gameSchema).parse(json['games']);
-            setDeveloperGames(gottenGames);
-        }
+        const developerJson = await developerResponse.json()
+        const gottenDeveloper = developerNoIdSchema.parse(developerJson);
+
+        const gameResponse = await fetch(`http://localhost:8000/developers/${developerId}/games`);
+
+        const gamesJson = await gameResponse.json();
+        const gottenGames = z.array(gameSchema).parse(gamesJson);
+
+        setDeveloper(gottenDeveloper);
+        setDeveloperGames(gottenGames);
     }
 
     useEffect(() => {
@@ -33,11 +44,11 @@ function DeveloperGamesPage() {
     }, []);
 
     function openGameEditPage(id: number) {
-        navigate(`/developer/games/${id}/edit`);
+        navigate(`/developers/${developerId}/games/${id}/edit`);
     }
 
     function openAddGamePage() {
-        navigate('/developer/games/create');
+        navigate(`/developers/${developerId}/games/create`);
     }
 
     function refresh() {
@@ -54,7 +65,7 @@ function DeveloperGamesPage() {
     }
 
     async function deleteGame(id: number) {
-        await fetch(`http://localhost:8000/developer/games/${id}/delete`, { method: 'DELETE' });
+        await fetch(`http://localhost:8000/games/${id}/`, { method: 'DELETE' });
         closeGameDeletionPopup();
         refresh();
         setGameDeletedPopupOpen(true);
@@ -82,14 +93,11 @@ function DeveloperGamesPage() {
         <>
             <h1 className="text-4xl text-gray-300 font-bold text-center mt-5">Developer Games Page</h1>
             <div className="px-40 mt-20 text-gray-300 text-xl w-max">
-                <h2 className="text-4xl font-bold">Gearbox</h2>
-                <p className="mt-2"><b>Established:</b> 16 Feb, 1999</p>
-                <p className=""><b>Country:</b> USA</p>
+                <h2 className="text-4xl font-bold">{developer?.developer_name}</h2>
+                <p className="mt-2"><b>Established: </b>{developer?.established_at}</p>
+                <p className=""><b>Country: </b>{developer?.country_established}</p>
                 <hr className="mb-3 mt-5" />
-                <p className="w-[50vw]">We are an award-winning developer of interactive entertainment based near
-                    dallas, texas. Founded in february 1999 by game industry veterans and led to
-                    this day by its founding developers, gearbox software has distinguished itself
-                    as one of the most respected and recognized video game makers in the world.</p>
+                <p className="w-[50vw]">{developer?.description}</p>
                 <hr className="mb-3 mt-5" />
             </div>
             <div className="w-max ml-40 mt-10">

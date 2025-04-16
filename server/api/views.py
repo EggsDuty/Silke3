@@ -1,46 +1,29 @@
-from django.shortcuts import get_object_or_404
-from api.serializers import GameSerializer, DeveloperDetailSerializer, GameCreateSerializer
+from api.serializers import GameSerializer, DeveloperSerializer
 from .models import Game, Developer
 from rest_framework.response import Response
-from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import action
+from rest_framework import viewsets
 
-@api_view(['GET'])
-def retrieveAllDeveloperInfo(request):
-    developer = Developer.objects.get(pk=1)
-    serializer = DeveloperDetailSerializer(developer)
-    return Response(serializer.data)
+class DeveloperViewSet(viewsets.ModelViewSet):
+    queryset = Developer.objects.all()
+    serializer_class = DeveloperSerializer
 
-@api_view(['GET'])
-def retrieveAllGameInfo(request, pk):
-    game = get_object_or_404(Game, pk=pk)
-    serializer = GameSerializer(game)
-    return Response(serializer.data)
+    @action(detail=True, methods=['get'])
+    def games(self, request, pk=None):
+        developer = self.get_object()
+        games = developer.games.all()
+        serializer = GameSerializer(games, many=True)
 
-@api_view(['DELETE'])
-def deleteGame(request, pk):
-    try:
-        game = Game.objects.get(pk=pk)
-    except:
-        return Response({'error': 'Game not found'}, status=status.HTTP_404_NOT_FOUND)
-    
-    game.delete()
-    return Response({'message': 'Game deleted successfully'}, status=status.HTTP_204_NO_CONTENT)
-
-@api_view(['PUT'])
-def updateAllGameInfo(request, pk):
-    game = Game.objects.get(pk=pk)
-    serializer = GameSerializer(game, data=request.data)
-    if serializer.is_valid():
-        serializer.save()
         return Response(serializer.data)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-@api_view(['POST'])
-def addGame(request):
-    serializer = GameCreateSerializer(data=request.data)
-    if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+class GameViewSet(viewsets.ModelViewSet):
+    queryset = Game.objects.all()
+    serializer_class = GameSerializer
 
+    @action(detail=True, methods=['get'])
+    def developer(self, request, pk=None):
+        game = self.get_object()
+        developer = game.developer
+        serialiazer = DeveloperSerializer(developer)
+
+        return Response(serialiazer.data)

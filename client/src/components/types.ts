@@ -13,3 +13,14 @@ export const gameSchema = z
   })
 
 export type gameType = z.infer<typeof gameSchema>;
+
+export const developerSchema = z
+  .object({
+    id: z.number().int(),
+    developer_name: z.string().max(50, "Name should be less than 50 characters.").min(1, "Developer name should not empty."),
+    description: z.string().optional(),
+    country_established: z.string().max(50, "Name should be less than 50 characters.").min(1, "Developer name should not empty.").optional(),
+    established_at: z.string().date(),
+  })
+
+export type developerType = z.infer<typeof developerSchema>;

@@ -13,9 +13,9 @@ function App() {
         <NavBar />
         <Routes>
           <Route index element={<HomePage />} />
-          <Route path='/developer/games' element={<DeveloperGamesPage />} />
-          <Route path='/developer/games/:id/edit' element={<DeveloperGameEditPage />} />
-          <Route path='/developer/games/create' element={<DeveloperGameAddPage />} />
+          <Route path='/developers/:developerId/games' element={<DeveloperGamesPage />} />
+          <Route path='/developers/:developerId/games/:id/edit' element={<DeveloperGameEditPage />} />
+          <Route path='/developers/:developerId/games/create' element={<DeveloperGameAddPage />} />
           <Route path='/games/:id' element={<GamePage />} />
         </Routes>
       </BrowserRouter>

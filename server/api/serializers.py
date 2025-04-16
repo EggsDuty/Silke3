@@ -12,7 +12,8 @@ class GameSerializer(serializers.ModelSerializer):
             'release_date',
             'price',
             'client_visibility',
-            'steam_id'
+            'steam_id',
+            'developer'
         )
 
     def validate_price(self, value):
@@ -22,9 +23,7 @@ class GameSerializer(serializers.ModelSerializer):
             )
         return value
     
-class DeveloperDetailSerializer(serializers.ModelSerializer):
-    games = GameSerializer(many=True)
-    
+class DeveloperSerializer(serializers.ModelSerializer):
     class Meta:
         model = Developer
         fields = (
@@ -32,7 +31,6 @@ class DeveloperDetailSerializer(serializers.ModelSerializer):
             'description',
             'country_established',
             'established_at',
-            'games'
         )
 
 class GameCreateSerializer(serializers.ModelSerializer):

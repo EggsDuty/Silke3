@@ -11,11 +11,12 @@ function DeveloperGameEditPage() {
   const [updatedPopupOpen, setUpdatedPopupOpen] = useState(false);
 
   const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<gameType>({
+    mode: 'onChange',
     resolver: zodResolver(gameSchema)
   });
 
   async function retrieveAllGameInfo() {
-    const response = await fetch(`http://localhost:8000/developer/games/${id}`);
+    const response = await fetch(`http://localhost:8000/games/${id}`);
     if (response.ok) {
       const json = await response.json();
       const game = gameSchema.parse(json);
@@ -28,11 +29,11 @@ function DeveloperGameEditPage() {
   }, []);
 
   async function saveEditedGameInfo(game: gameType) {
-    await fetch(`http://localhost:8000/developer/games/${id}/update`, {
+    await fetch(`http://localhost:8000/games/${id}/`, {
       headers: {
         'Content-Type': 'application/json'
       },
-      method: 'PUT',
+      method: 'PATCH',
       body: JSON.stringify(game)
     });
 

@@ -9,7 +9,7 @@ function GamePage() {
     const [gameInfo, setGameInfo] = useState<gameType>();
 
     async function getGame() {
-        const response = await fetch(`http://localhost:8000/developer/games/${id}`);
+        const response = await fetch(`http://localhost:8000/games/${id}/`);
         if (response.ok) {
             const json = await response.json();
             const game = gameSchema.parse(json);
@@ -46,10 +46,7 @@ function GamePage() {
             <div className="mt-20 flex flex-row justify-between mx-auto w-[50vw]">
                 <div className="flex flex-col space-y-2">
                     <h3 className="font-bold text-xl text-center">Description</h3>
-                    <p className="w-[30vw]">Trapped forever in a realm of eldritch evil where even death is not an
-                        escape, four determined Survivors face a bloodthirsty Killer in a vicious
-                        game of nerve and wits. Pick a side and step into a world of tension
-                        and terror with horror gaming's best asymmetrical multiplayer.</p>
+                    <p className="w-[30vw]">{gameInfo.description}</p>
                 </div>
 
                 <div className="flex flex-col space-y-2">

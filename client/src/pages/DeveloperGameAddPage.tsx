@@ -4,25 +4,29 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { z } from "zod";
+import { useParams } from "react-router";
 
 const gameCreateSchema = gameSchema.omit({ id: true })
 type gameCreateType = z.infer<typeof gameCreateSchema>;
 
 function DeveloperGameAddPage() {
+    const { developerId } = useParams();
+
     const [createdPopupOpen, setCreatedPopupOpen] = useState(false);
 
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<gameCreateType>({
+        mode: 'onChange',
         resolver: zodResolver(gameCreateSchema)
     });
 
     async function addGame(game: gameCreateType) {
         console.log(game);
-        await fetch(`http://localhost:8000/developer/games/create`, {
+        await fetch(`http://localhost:8000/games/`, {
             headers: {
                 'Content-Type': 'application/json'
             },
             method: 'POST',
-            body: JSON.stringify({ ...game, developer: '1' })
+            body: JSON.stringify({ ...game, developer: developerId })
         });
 
         setCreatedPopupOpen(true);
