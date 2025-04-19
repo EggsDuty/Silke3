@@ -1,12 +1,22 @@
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-class User(models.Model):
+class User(AbstractUser):
     username = models.CharField(max_length=20)
     first_name = models.CharField(max_length=50, blank=True)
     last_name = models.CharField(max_length=50, blank=True)
-    email = models.EmailField()
+    email = models.EmailField(unique=True)
     country = models.CharField(max_length=50, blank=True)
     created_at = models.DateField(auto_now=True)
     address = models.CharField(max_length=50, blank=True)
     post_code = models.CharField(max_length=15, blank=True)
     phone_number = models.CharField(max_length=15, blank=True)
+
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ['username']
+
+    def is_developer(self):
+        return hasattr(self, 'developer')
+    
+    def is_client(self):
+        return hasattr(self, 'client')

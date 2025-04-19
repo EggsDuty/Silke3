@@ -2,6 +2,11 @@ from django.db import models
 from .User import User
 
 class Developer(User):
+    class Meta:
+        verbose_name = "Developer"
+        verbose_name_plural = "Developers"
+
+
     developer_name = models.CharField(max_length=50)
     description = models.TextField(blank=True)
     country_established = models.CharField(max_length=50, blank=True)
