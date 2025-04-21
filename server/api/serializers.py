@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from .models import Game
-from .models import Developer
+from .models import User, Developer
     
 class GameSerializer(serializers.ModelSerializer):
     class Meta:
@@ -23,7 +23,24 @@ class GameSerializer(serializers.ModelSerializer):
             )
         return value
     
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'country',
+            'created_at',
+            'address',
+            'post_code',
+            'phone_number'
+        )
+
 class DeveloperSerializer(serializers.ModelSerializer):
+    user = UserSerializer(many=False)
+    
     class Meta:
         model = Developer
         fields = (
@@ -31,6 +48,7 @@ class DeveloperSerializer(serializers.ModelSerializer):
             'description',
             'country_established',
             'established_at',
+            'user'
         )
 
 class GameCreateSerializer(serializers.ModelSerializer):
