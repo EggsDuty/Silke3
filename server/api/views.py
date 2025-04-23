@@ -1,4 +1,4 @@
-from api.serializers import GameSerializer, UserSerializer, DeveloperSerializer
+from api.serializers import GameSerializer, UserSerializer, DeveloperSerializer, UserWithDeveloperSerializer
 from .models import Game, Developer
 from .permissions import IsOwner
 from rest_framework.permissions import AllowAny, IsAdminUser
@@ -86,7 +86,6 @@ class CustomTokenRefreshView(TokenRefreshView):
             response = super().post(request, *args, **kwargs)
             
             tokens = response.data
-            print(tokens)
             access_token = tokens['access']
 
             res = Response()
@@ -97,7 +96,7 @@ class CustomTokenRefreshView(TokenRefreshView):
                 key='access_token',
                 value=access_token,
                 httponly=True,
-                secure=False,
+                secure=True,
                 samesite='None',
                 path='/'
             )
@@ -114,7 +113,7 @@ def logout(request):
         res = Response()
         res.data = {'success':True}
         res.delete_cookie('access_token', path='/', samesite='None')
-        res.delete_cookie('response_token', path='/', samesite='None')
+        res.delete_cookie('refresh_token', path='/', samesite='None')
 
         return res
     except Exception as e:
@@ -123,5 +122,12 @@ def logout(request):
 
 @api_view(['GET'])
 def is_authenticated(request):
-    serializer = UserSerializer(request.user, many=False)
-    return Response({**serializer.data, 'role': "developer" if request.user.is_developer() else "client"})
+    user = request.user
+    #serializer = UserSerializer(user, many=False)
+    #return Response({**serializer.data, 'role': "developer" if request.user.is_developer() else "client"})
+    if user.is_developer():
+        developer = UserWithDeveloperSerializer(request.user, many=False)
+        return Response({**developer.data, 'role': "developer"})
+    elif user.is_client():
+        # should be anologous to the above once Client is made
+        return Response()

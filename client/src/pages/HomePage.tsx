@@ -1,11 +1,23 @@
 import { useNavigate } from "react-router";
+import { useAuth } from "../components/api/AuthProvider";
+import { useEffect } from "react";
 
 function HomePage() {
     const navigate = useNavigate();
 
+    const authProps = useAuth();
+
     function openDeveloperGames(id: number) {
         navigate(`/developers/${id}/games`);
     }
+
+    useEffect(() => {
+        if (authProps) {
+            if (!authProps.loading) {
+                console.log(authProps.user);
+            }
+        }
+    }, [authProps!.loading]);
 
     return (
         <>

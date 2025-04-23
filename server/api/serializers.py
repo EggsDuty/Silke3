@@ -27,6 +27,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = (
+            'id',
             'username',
             'first_name',
             'last_name',
@@ -38,9 +39,9 @@ class UserSerializer(serializers.ModelSerializer):
             'phone_number'
         )
 
+
+
 class DeveloperSerializer(serializers.ModelSerializer):
-    user = UserSerializer(many=False)
-    
     class Meta:
         model = Developer
         fields = (
@@ -48,7 +49,25 @@ class DeveloperSerializer(serializers.ModelSerializer):
             'description',
             'country_established',
             'established_at',
-            'user'
+        )
+
+class UserWithDeveloperSerializer(serializers.ModelSerializer):
+    developer = DeveloperSerializer(many=False)
+
+    class Meta:
+        model = User
+        fields = (
+            'id',
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'country',
+            'created_at',
+            'address',
+            'post_code',
+            'phone_number',
+            'developer'
         )
 
 class GameCreateSerializer(serializers.ModelSerializer):

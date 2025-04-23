@@ -5,19 +5,24 @@ import DeveloperGameEditPage from "./pages/DeveloperGameEditPage";
 import DeveloperGameAddPage from "./pages/DeveloperGameAddPage";
 import GamePage from "./pages/GamePage";
 import NavBar from "./components/NavBar";
+import LoginPage from "./pages/LoginPage";
+import { AuthProvider } from "./components/api/AuthProvider";
 
 function App() {
   return (
     <>
       <BrowserRouter>
-        <NavBar />
-        <Routes>
-          <Route index element={<HomePage />} />
-          <Route path='/developers/:developerId/games' element={<DeveloperGamesPage />} />
-          <Route path='/developers/:developerId/games/:id/edit' element={<DeveloperGameEditPage />} />
-          <Route path='/developers/:developerId/games/create' element={<DeveloperGameAddPage />} />
-          <Route path='/games/:id' element={<GamePage />} />
-        </Routes>
+        <AuthProvider>
+          <NavBar />
+          <Routes>
+            <Route index element={<HomePage />} />
+            <Route path='/developers/:developerId/games' element={<DeveloperGamesPage />} />
+            <Route path='/developers/:developerId/games/:id/edit' element={<DeveloperGameEditPage />} />
+            <Route path='/developers/:developerId/games/create' element={<DeveloperGameAddPage />} />
+            <Route path='/games/:id' element={<GamePage />} />
+            <Route path='/login' element={<LoginPage />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </>
   );

@@ -16,7 +16,6 @@ export type gameType = z.infer<typeof gameSchema>;
 
 export const developerSchema = z
   .object({
-    id: z.number().int(),
     developer_name: z.string().max(50, "Name should be less than 50 characters.").min(1, "Developer name should not empty."),
     description: z.string().optional(),
     country_established: z.string().max(50, "Name should be less than 50 characters.").min(1, "Developer name should not empty.").optional(),
@@ -24,3 +23,29 @@ export const developerSchema = z
   })
 
 export type developerType = z.infer<typeof developerSchema>;
+
+export const userSchema = z
+  .object({
+    id: z.number().int(),
+    username: z.string().max(20, "Username should be less than 20 characters.").min(1, "Username should not be empty."),
+    first_name: z.string().max(50, "First Name should be less than 50 characters.").optional(),
+    last_name: z.string().max(50, "Last Name should be less than 50 characters.").optional(),
+    email: z.string().email(),
+    country: z.string().max(50, "Country should be less than 50 characters.").optional(),
+    created_at: z.string().date(),
+    address: z.string().max(50, "Address should be less than 50 characters.").optional(),
+    post_code: z.string().max(15, "Post Code should be less than 15 characters.").optional(),
+    phone_number: z.string().max(15, "Phone Number should be less than 15 characters.").optional(),
+    role: z.string(),
+    developer: developerSchema.optional(),
+  })
+
+export type userType = z.infer<typeof userSchema>;
+
+export const userLoginSchema = z
+  .object({
+    email: z.string().email(),
+    password: z.string()
+  })
+
+export type userLoginType = z.infer<typeof userLoginSchema>;
