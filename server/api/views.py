@@ -1,5 +1,5 @@
-from api.serializers import GameSerializer, UserSerializer, DeveloperSerializer, UserWithDeveloperSerializer
-from .models import Game, Developer
+from api.serializers import GameSerializer, DeveloperSerializer, UserWithClientSerializer, UserWithDeveloperSerializer
+from .models import Game, Client, Developer
 from .permissions import IsOwner
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.exceptions import PermissionDenied
@@ -12,12 +12,10 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-from django.contrib.auth.hashers import make_password, check_password
-
 class DeveloperViewSet(viewsets.ModelViewSet):
     queryset = Developer.objects.all()
     serializer_class = DeveloperSerializer
-    permission_classes=[IsOwner|IsAdminUser]
+    permission_classes = [IsOwner|IsAdminUser]
 
     @action(detail=True, methods=['get'])
     def games(self, request, pk=None):
@@ -129,5 +127,5 @@ def is_authenticated(request):
         developer = UserWithDeveloperSerializer(request.user, many=False)
         return Response({**developer.data, 'role': "developer"})
     elif user.is_client():
-        # should be anologous to the above once Client is made
-        return Response()
+        client = UserWithClientSerializer(request.user, many=False)
+        return Response({**client.data, 'role': "client"})

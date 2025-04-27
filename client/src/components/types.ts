@@ -19,11 +19,18 @@ export const gameSchema = z
 
 export type gameType = z.infer<typeof gameSchema>;
 
+export const clientSchema = z
+  .object({
+    steam_code: z.string().max(30, "Steam code should be less than 30 characters.").optional(),
+  })
+
+export type clientType = z.infer<typeof clientSchema>;
+
 export const developerSchema = z
   .object({
     developer_name: z.string().max(50, "Name should be less than 50 characters.").min(1, "Developer name should not empty."),
     description: z.string().optional(),
-    country_established: z.string().max(50, "Name should be less than 50 characters.").min(1, "Developer name should not empty.").optional(),
+    country_established: z.string().max(50, "Name should be less than 50 characters.").optional(),
     established_at: z.string().date(),
   })
 
@@ -43,6 +50,7 @@ export const userSchema = z
     phone_number: z.string().max(15, "Phone Number should be less than 15 characters.").optional(),
     role: z.string(),
     developer: developerSchema.optional(),
+    client: clientSchema.optional(),
   })
 
 export type userType = z.infer<typeof userSchema>;

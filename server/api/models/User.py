@@ -20,3 +20,6 @@ class User(AbstractUser):
     
     def is_client(self):
         return hasattr(self, 'client')
+    
+    def __str__(self):
+        return f"{self.email}"
