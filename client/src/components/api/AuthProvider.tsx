@@ -7,7 +7,7 @@ interface providerProps {
     loading: boolean
 }
 
-const AuthContext = createContext<providerProps | null>(null);
+const AuthContext = createContext<providerProps>({ user: null, loading: true });
 
 export function AuthProvider({ children }: any) {
     const [user, setUser] = useState<userType | null>(null);

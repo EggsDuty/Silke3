@@ -5,19 +5,17 @@ import { useEffect } from "react";
 function HomePage() {
     const navigate = useNavigate();
 
-    const authProps = useAuth();
+    const { user, loading } = useAuth();
 
     function openDeveloperGames(id: number) {
         navigate(`/developers/${id}/games`);
     }
 
     useEffect(() => {
-        if (authProps) {
-            if (!authProps.loading) {
-                console.log(authProps.user);
-            }
+        if (!loading) {
+            console.log(user);
         }
-    }, [authProps!.loading]);
+    }, [loading]);
 
     return (
         <>

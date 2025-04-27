@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+export enum Role {
+  Developer = 0,
+  Client = 1,
+}
+
 export const gameSchema = z
   .object({
     id: z.number().int(),

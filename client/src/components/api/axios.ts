@@ -12,7 +12,11 @@ export async function login(email: string, password: string): Promise<boolean> {
         password: password,
     });
 
-    console.log(response);
+    return response.data.success;
+}
+
+export async function logout(): Promise<boolean> {
+    const response = await api.post('/api/logout/');
 
     return response.data.success;
 }

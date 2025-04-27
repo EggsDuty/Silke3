@@ -2,6 +2,7 @@ import { gameSchema, gameType } from "../components/types";
 import { useParams } from "react-router";
 import { useEffect, useState } from "react";
 import { ShoppingCartIcon } from "@heroicons/react/24/outline";
+import { api } from "../components/api/axios";
 
 function GamePage() {
     const { id } = useParams();
@@ -9,12 +10,9 @@ function GamePage() {
     const [gameInfo, setGameInfo] = useState<gameType>();
 
     async function getGame() {
-        const response = await fetch(`http://localhost:8000/games/${id}/`);
-        if (response.ok) {
-            const json = await response.json();
-            const game = gameSchema.parse(json);
-            setGameInfo(game);
-        }
+        const response = await api.get(`/games/${id}/`);
+        const game = gameSchema.parse(response.data);
+        setGameInfo(game);
     }
 
     useEffect(() => {
