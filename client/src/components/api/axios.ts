@@ -16,15 +16,19 @@ export async function login(email: string, password: string): Promise<boolean> {
 }
 
 export async function logout(): Promise<boolean> {
-    const response = await api.post('/api/logout/');
-
-    return response.data.success;
+    try {
+        const response = await api.post('/api/logout/');
+        return response.data.success;
+    } catch {
+        return false;
+    }
 }
 
 export async function isUserAuthenticated(): Promise<userType | null> {
-    const response = await api.get('/api/authenticated/');
-
-    if (response.status === 401) {
+    let response = null;
+    try {
+        response = await api.get('/api/authenticated/');
+    } catch {
         return null;
     }
 

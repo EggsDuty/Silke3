@@ -4,10 +4,11 @@ import { userType } from "../types";
 
 interface providerProps {
     user: userType | null,
-    loading: boolean
+    setUser: React.Dispatch<React.SetStateAction<userType | null>> | null,
+    loading: boolean,
 }
 
-const AuthContext = createContext<providerProps>({ user: null, loading: true });
+const AuthContext = createContext<providerProps>({ user: null, setUser: null, loading: true });
 
 export function AuthProvider({ children }: any) {
     const [user, setUser] = useState<userType | null>(null);
@@ -29,7 +30,7 @@ export function AuthProvider({ children }: any) {
     }, [window.location.pathname]);
 
     return (
-        <AuthContext.Provider value={{ user, loading }}>
+        <AuthContext.Provider value={{ user, setUser, loading }}>
             {children}
         </AuthContext.Provider>
     );

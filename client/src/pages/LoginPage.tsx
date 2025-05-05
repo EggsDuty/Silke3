@@ -1,11 +1,13 @@
 import { useForm } from "react-hook-form";
 import { userLoginSchema, userLoginType } from "../components/types";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { login } from "../components/api/axios";
+import { isUserAuthenticated, login } from "../components/api/axios";
 import { useNavigate } from "react-router";
+import { useAuth } from "../components/api/AuthProvider";
 
 function LoginPage() {
     const navigate = useNavigate();
+    const { setUser } = useAuth();
 
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<userLoginType>({
         mode: 'onChange',
@@ -16,6 +18,10 @@ function LoginPage() {
         const success = await login(loginInfo.email, loginInfo.password);
 
         if (success) {
+            const user = await isUserAuthenticated();
+            if (setUser) {
+                setUser(user);
+            }
             navigate('/');
         } else {
             console.log("Could not login.")
@@ -23,7 +29,8 @@ function LoginPage() {
     }
 
     return (
-        <form className="flex flex-col space-y-4 text-gray-300 text-lg m-auto w-max pl-10 border-l-2 font-mono font-bold mt-20" onSubmit={handleSubmit(handleLogin)}>
+        <form
+            className="flex flex-col space-y-4 text-gray-300 text-lg m-auto w-max pl-10 border-l-2 font-mono font-bold mt-20" onSubmit={handleSubmit(handleLogin)}>
             <div className="flex flex-col space-y-2 text-gray-300 w-[50vw]">
                 <label>Name</label>
                 <input

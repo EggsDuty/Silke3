@@ -1,8 +1,8 @@
-from api.serializers import GameSerializer, DeveloperSerializer, UserWithClientSerializer, UserWithDeveloperSerializer
+from api.serializers import GameSerializer, UserSerializer, ClientSerializer, DeveloperSerializer, UserWithClientSerializer, UserWithDeveloperSerializer
 from .models import Game, Client, Developer
 from .permissions import IsOwner
 from rest_framework.permissions import AllowAny, IsAdminUser
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ParseError
 from rest_framework.response import Response
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework import viewsets
@@ -104,6 +104,41 @@ class CustomTokenRefreshView(TokenRefreshView):
         except Exception as e:
             print(e)
             return Response({'refreshed': False})
+        
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def register(request):
+    if not 'role' in request.data:
+            raise ParseError("Role is missing from the request.")
+    
+    role = request.data['role'].lower()
+
+    serializer = UserSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+
+        newUserID = serializer.instance.id
+
+        newData = request.data.copy()
+        newData['user'] = newUserID
+
+        if role == "developer":
+            developerSerializer = DeveloperSerializer(data=newData)
+            if developerSerializer.is_valid():
+                developerSerializer.save()
+            else:
+                return Response({'success': False})
+            
+        elif role == "client":
+            clientSerializer = ClientSerializer(data=request.data)
+            if clientSerializer.is_valid():
+                clientSerializer.save()
+            else:
+                return Response({'success': False})
+
+        return Response({'success': True})
+    return Response(serializer.errors)
+
 
 @api_view(['POST'])
 def logout(request):

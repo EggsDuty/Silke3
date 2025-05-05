@@ -29,6 +29,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = (
             'id',
             'username',
+            'password',
             'first_name',
             'last_name',
             'email',
@@ -38,8 +39,27 @@ class UserSerializer(serializers.ModelSerializer):
             'post_code',
             'phone_number'
         )
+        extra_kwargs = {
+            'password': {'write_only': True},
+            'id': {'read_only': True}
+        }
 
+    def create(self, validated_data):
+        user = User.objects.create(
+            username=validated_data['username'],
+            first_name=validated_data.get('first_name', ''),
+            last_name=validated_data.get('last_name', ''),
+            email=validated_data['email'],
+            country=validated_data.get('country', ''),
+            address=validated_data.get('address', ''),
+            post_code=validated_data.get('post_code', ''),
+            phone_number=validated_data.get('phone_number', '')
+        )
 
+        user.set_password(validated_data['password'])
+        user.save()
+
+        return user
 
 class DeveloperSerializer(serializers.ModelSerializer):
     class Meta:
@@ -49,14 +69,22 @@ class DeveloperSerializer(serializers.ModelSerializer):
             'description',
             'country_established',
             'established_at',
+            'user',
         )
+        extra_kwargs = {
+            'user': {'write_only': True},
+        }
 
 class ClientSerializer(serializers.ModelSerializer):
     class Meta:
         model = Client
         fields = (
             'steam_code',
+            'user',
         )
+        extra_kwargs = {
+            'user': {'write_only': True},
+        }
 
 class UserWithDeveloperSerializer(serializers.ModelSerializer):
     developer = DeveloperSerializer(many=False)
