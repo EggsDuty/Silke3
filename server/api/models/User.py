@@ -12,14 +12,18 @@ class User(AbstractUser):
     post_code = models.CharField(max_length=15, blank=True)
     phone_number = models.CharField(max_length=15, blank=True)
 
+    role = models.CharField(max_length=20)
+
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']
 
     def is_developer(self):
-        return hasattr(self, 'developer')
+        #return hasattr(self, 'developer')
+        return self.role == "developer"
     
     def is_client(self):
-        return hasattr(self, 'client')
+        #return hasattr(self, 'client')
+        return self.role == "client"
     
     def __str__(self):
         return f"{self.email}"

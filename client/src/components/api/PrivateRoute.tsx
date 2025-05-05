@@ -5,7 +5,7 @@ import { ReactNode } from 'react';
 
 interface Props {
     requiredRole?: Role;
-    children: ReactNode; // 👈 add children here
+    children: ReactNode;
 }
 
 function PrivateRoute({ requiredRole, children }: Props) {

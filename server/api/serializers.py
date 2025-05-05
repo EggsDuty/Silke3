@@ -37,7 +37,8 @@ class UserSerializer(serializers.ModelSerializer):
             'created_at',
             'address',
             'post_code',
-            'phone_number'
+            'phone_number',
+            'role'
         )
         extra_kwargs = {
             'password': {'write_only': True},
@@ -53,7 +54,8 @@ class UserSerializer(serializers.ModelSerializer):
             country=validated_data.get('country', ''),
             address=validated_data.get('address', ''),
             post_code=validated_data.get('post_code', ''),
-            phone_number=validated_data.get('phone_number', '')
+            phone_number=validated_data.get('phone_number', ''),
+            role=validated_data.get('role', ''),
         )
 
         user.set_password(validated_data['password'])
@@ -102,6 +104,7 @@ class UserWithDeveloperSerializer(serializers.ModelSerializer):
             'address',
             'post_code',
             'phone_number',
+            'role',
             'developer'
         )
 
@@ -121,6 +124,7 @@ class UserWithClientSerializer(serializers.ModelSerializer):
             'address',
             'post_code',
             'phone_number',
+            'role',
             'client'
         )
 

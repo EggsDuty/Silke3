@@ -17,7 +17,7 @@ function App() {
         <AuthProvider>
           <NavBar />
           <Routes>
-            <Route index element={<HomePage />} />
+            <Route index element={<PrivateRoute><HomePage /></PrivateRoute>} />
             <Route path='/developers/:developerId/games' element={<DeveloperGamesPage />} />
             <Route path='/developers/:developerId/games/:id/edit' element={<DeveloperGameEditPage />} />
             <Route path='/developers/:developerId/games/create' element={<DeveloperGameAddPage />} />

@@ -130,7 +130,7 @@ def register(request):
                 return Response({'success': False})
             
         elif role == "client":
-            clientSerializer = ClientSerializer(data=request.data)
+            clientSerializer = ClientSerializer(data=newData)
             if clientSerializer.is_valid():
                 clientSerializer.save()
             else:
@@ -160,7 +160,7 @@ def is_authenticated(request):
     #return Response({**serializer.data, 'role': "developer" if request.user.is_developer() else "client"})
     if user.is_developer():
         developer = UserWithDeveloperSerializer(request.user, many=False)
-        return Response({**developer.data, 'role': "developer"})
+        return Response(developer.data)
     elif user.is_client():
         client = UserWithClientSerializer(request.user, many=False)
-        return Response({**client.data, 'role': "client"})
+        return Response(client.data)
