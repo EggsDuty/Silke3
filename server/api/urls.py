@@ -12,7 +12,7 @@ urlpatterns = [
 
 router = DefaultRouter()
 
-router.register('developers', views.DeveloperViewSet)
+router.register('developer', views.DeveloperOwnViewSet, basename="developer")
 router.register('games', views.GameViewSet)
 
 urlpatterns += router.urls

@@ -16,6 +16,10 @@ class GameSerializer(serializers.ModelSerializer):
             'developer'
         )
 
+    extra_kwargs = {
+        'id': {'read_only': True},
+    }
+
     def validate_price(self, value):
         if value < 0:
             raise serializers.ValidationError(
@@ -126,18 +130,4 @@ class UserWithClientSerializer(serializers.ModelSerializer):
             'phone_number',
             'role',
             'client'
-        )
-
-class GameCreateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Game
-        fields = (
-            'id',
-            'name',
-            'description',
-            'release_date',
-            'price',
-            'client_visibility',
-            'steam_id',
-            'developer'
         )

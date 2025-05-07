@@ -1,18 +1,19 @@
 from api.serializers import GameSerializer, UserSerializer, ClientSerializer, DeveloperSerializer, UserWithClientSerializer, UserWithDeveloperSerializer
 from .models import Game, Client, Developer
-from .permissions import IsOwner
+from .permissions import IsDeveloper
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.exceptions import PermissionDenied, ParseError
 from rest_framework.response import Response
 from rest_framework.decorators import action, api_view, permission_classes
-from rest_framework import viewsets
+from rest_framework import viewsets, mixins
+from django.shortcuts import get_object_or_404
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
 
-class DeveloperViewSet(viewsets.ModelViewSet):
+""" class DeveloperViewSet(viewsets.ModelViewSet):
     queryset = Developer.objects.all()
     serializer_class = DeveloperSerializer
     permission_classes = [IsOwner|IsAdminUser]
@@ -24,19 +25,34 @@ class DeveloperViewSet(viewsets.ModelViewSet):
         games = developer.games.all()
         serializer = GameSerializer(games, many=True)
 
+        return Response(serializer.data) """
+
+class DeveloperOwnViewSet(viewsets.GenericViewSet):
+    permission_classes = [IsAdminUser|IsDeveloper]
+    
+    def get_object(self):
+        developer = get_object_or_404(Developer, user=self.request.user)
+        self.check_object_permissions(self.request, developer)
+        return developer
+    
+    @action(detail=False, methods=['get'])
+    def about(self, request, pk=None):
+        developer = self.get_object()
+        serializer = DeveloperSerializer(developer)
         return Response(serializer.data)
+    
+    @action(detail=False, methods=['get'])
+    def games(self, request, pk=None):
+        developer = self.get_object()
+        games = developer.games.all()
+        serializer = GameSerializer(games, many=True)
+        return Response(serializer.data)
+    
+
 
 class GameViewSet(viewsets.ModelViewSet):
     queryset = Game.objects.all()
     serializer_class = GameSerializer
-
-    @action(detail=True, methods=['get'])
-    def developer(self, request, pk=None):
-        game = self.get_object()
-        developer = game.developer
-        serialiazer = DeveloperSerializer(developer)
-
-        return Response(serialiazer.data)
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     permission_classes=[AllowAny]
