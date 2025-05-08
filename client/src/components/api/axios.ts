@@ -1,13 +1,13 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import { userSchema, userType } from '../types';
 
-export const api = axios.create({
+export const DjangoBackend = axios.create({
     baseURL: 'http://localhost:8000',
     withCredentials: true,
 });
 
 export async function login(email: string, password: string): Promise<boolean> {
-    const response = await api.post('/api/token/', {
+    const response = await DjangoBackend.post('/api/token/', {
         email: email,
         password: password,
     });
@@ -17,7 +17,7 @@ export async function login(email: string, password: string): Promise<boolean> {
 
 export async function logout(): Promise<boolean> {
     try {
-        const response = await api.post('/api/logout/');
+        const response = await DjangoBackend.post('/api/logout/');
         return response.data.success;
     } catch {
         return false;
@@ -27,7 +27,7 @@ export async function logout(): Promise<boolean> {
 export async function isUserAuthenticated(): Promise<userType | null> {
     let response = null;
     try {
-        response = await api.get('/api/authenticated/');
+        response = await DjangoBackend.get('/api/authenticated/');
     } catch {
         return null;
     }
@@ -42,7 +42,7 @@ export async function isUserAuthenticated(): Promise<userType | null> {
     }
 }
 
-api.interceptors.response.use(function (response) {
+DjangoBackend.interceptors.response.use(function (response) {
     // Nothing was wrong so we just return the response
     return response;
 }, async function (error: AxiosError) {
@@ -56,9 +56,9 @@ api.interceptors.response.use(function (response) {
                 withCredentials: true,
             });
 
-            return api(originalRequest);
+            return DjangoBackend(originalRequest);
         } catch (refreshError) { // refresh failed: the refresh token is expired and user should login again
-            await api.post('/api/logout/');
+            await DjangoBackend.post('/api/logout/');
             window.location.href = '/login';
             return Promise.reject(refreshError);
         }

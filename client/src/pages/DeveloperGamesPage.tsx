@@ -1,18 +1,16 @@
 import { useEffect, useState } from "react";
-import { developerSchema, gameSchema, gameType } from "../components/types";
+import { developerSchema, developerType, gameSchema, gameType } from "../components/types";
 import { z } from "zod";
 
 import { PencilSquareIcon, TrashIcon, CheckIcon, XMarkIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
 import { Description, Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { useNavigate, useParams } from "react-router";
+import { DjangoBackend } from "../components/api/axios";
 
 interface GameToBeDeleted {
     id: number,
     name: string
 }
-
-const developerNoIdSchema = developerSchema.omit({ id: true });
-type developerNoIdType = z.infer<typeof developerNoIdSchema>;
 
 function DeveloperGamesPage() {
     const navigate = useNavigate();
@@ -21,19 +19,15 @@ function DeveloperGamesPage() {
     const [gameToBeDeleted, setGameToBeDeleted] = useState<GameToBeDeleted | null>();
     const [deletePopupOpen, setDeletePopupOpen] = useState(false);
     const [gameDeletedPopupOpen, setGameDeletedPopupOpen] = useState(false);
-    const [developer, setDeveloper] = useState<developerNoIdType>();
+    const [developer, setDeveloper] = useState<developerType>();
     const [developerGames, setDeveloperGames] = useState<gameType[]>([]);
 
     async function retrieveAllDeveloperInfo() {
-        const developerResponse = await fetch(`http://localhost:8000/developers/${developerId}`);
+        const developerResponse = await DjangoBackend.get('/developer/about/');
+        const gottenDeveloper = developerSchema.parse(developerResponse.data);
 
-        const developerJson = await developerResponse.json()
-        const gottenDeveloper = developerNoIdSchema.parse(developerJson);
-
-        const gameResponse = await fetch(`http://localhost:8000/developers/${developerId}/games`);
-
-        const gamesJson = await gameResponse.json();
-        const gottenGames = z.array(gameSchema).parse(gamesJson);
+        const developerGamesResponse = await DjangoBackend.get('/developer/games/');
+        const gottenGames = z.array(gameSchema).parse(developerGamesResponse.data);
 
         setDeveloper(gottenDeveloper);
         setDeveloperGames(gottenGames);

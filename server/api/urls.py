@@ -8,6 +8,8 @@ urlpatterns = [
     #path('developer/games/<int:pk>/delete', views.deleteGame),
     #path('developer/games/<int:pk>/update', views.updateAllGameInfo),
     #path('developer/games/create', views.addGame),
+    
+    #path('games/', views.GameViewSet.as_view()),
 ]
 
 router = DefaultRouter()

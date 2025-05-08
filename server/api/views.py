@@ -1,12 +1,13 @@
-from api.serializers import GameSerializer, UserSerializer, ClientSerializer, DeveloperSerializer, UserWithClientSerializer, UserWithDeveloperSerializer
-from .models import Game, Client, Developer
-from .permissions import IsDeveloper
-from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.exceptions import PermissionDenied, ParseError
 from rest_framework.response import Response
 from rest_framework.decorators import action, api_view, permission_classes
-from rest_framework import viewsets, mixins
+from rest_framework import viewsets, generics, mixins, status
 from django.shortcuts import get_object_or_404
+
+from api.serializers import GameSerializer, UserSerializer, ClientSerializer, DeveloperSerializer, UserWithClientSerializer, UserWithDeveloperSerializer
+from .models import Game, Client, Developer
+from .permissions import IsDeveloper, IsCreatorOrReadOnly
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -48,11 +49,24 @@ class DeveloperOwnViewSet(viewsets.GenericViewSet):
         serializer = GameSerializer(games, many=True)
         return Response(serializer.data)
     
-
-
 class GameViewSet(viewsets.ModelViewSet):
     queryset = Game.objects.all()
     serializer_class = GameSerializer
+    permission_classes=[IsCreatorOrReadOnly]
+    
+    def create(self, request):
+        request.data['developer'] = request.user.id
+        serializer = GameSerializer(data=request.data, many=False)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+
+# AUTH
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     permission_classes=[AllowAny]
