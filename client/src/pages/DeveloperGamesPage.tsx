@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { PencilSquareIcon, TrashIcon, CheckIcon, XMarkIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
 import { Description, Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate } from "react-router";
 import { DjangoBackend } from "../components/api/axios";
 
 interface GameToBeDeleted {
@@ -14,7 +14,6 @@ interface GameToBeDeleted {
 
 function DeveloperGamesPage() {
     const navigate = useNavigate();
-    const { developerId } = useParams();
 
     const [gameToBeDeleted, setGameToBeDeleted] = useState<GameToBeDeleted | null>();
     const [deletePopupOpen, setDeletePopupOpen] = useState(false);
@@ -38,11 +37,11 @@ function DeveloperGamesPage() {
     }, []);
 
     function openGameEditPage(id: number) {
-        navigate(`/developers/${developerId}/games/${id}/edit`);
+        navigate(`/developer/games/${id}/edit`);
     }
 
     function openAddGamePage() {
-        navigate(`/developers/${developerId}/games/create`);
+        navigate(`/developer/games/create`);
     }
 
     function refresh() {
@@ -59,7 +58,7 @@ function DeveloperGamesPage() {
     }
 
     async function deleteGame(id: number) {
-        await fetch(`http://localhost:8000/games/${id}/`, { method: 'DELETE' });
+        await DjangoBackend.delete(`/games/${id}/`);
         closeGameDeletionPopup();
         refresh();
         setGameDeletedPopupOpen(true);

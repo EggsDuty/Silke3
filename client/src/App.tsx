@@ -19,8 +19,8 @@ function App() {
           <Routes>
             <Route index element={<PrivateRoute><HomePage /></PrivateRoute>} />
             <Route path='/developer/games' element={<DeveloperGamesPage />} />
-            <Route path='/developers/:developerId/games/:id/edit' element={<DeveloperGameEditPage />} />
-            <Route path='/developers/:developerId/games/create' element={<DeveloperGameAddPage />} />
+            <Route path='/developer/games/create' element={<DeveloperGameAddPage />} />
+            <Route path='/developer/games/:id/edit' element={<DeveloperGameEditPage />} />
             <Route path='/games/:id' element={<PrivateRoute requiredRole={Role.Developer}><GamePage /></PrivateRoute>} />
             <Route path='/login' element={<LoginPage />} />
           </Routes>

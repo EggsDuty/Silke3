@@ -12,7 +12,7 @@ class IsDeveloper(BasePermission):
         return request.user.is_developer()
     
 class IsCreatorOrReadOnly(BasePermission):
-    message = "Must be a developer to create or update games."
+    message = "Must be a developer to creat, update or delete games."
 
     def has_permission(self, request, view):
         if request.method in SAFE_METHODS:

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "react-router";
 import { useEffect, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { DjangoBackend } from "../components/api/axios";
 
 function DeveloperGameEditPage() {
   const { id } = useParams();
@@ -16,12 +17,9 @@ function DeveloperGameEditPage() {
   });
 
   async function retrieveAllGameInfo() {
-    const response = await fetch(`http://localhost:8000/games/${id}`);
-    if (response.ok) {
-      const json = await response.json();
-      const game = gameSchema.parse(json);
+    const response = await DjangoBackend(`/games/${id}/`);
+      const game = gameSchema.parse(response.data);
       reset(game);
-    }
   }
 
   useEffect(() => {
@@ -29,14 +27,7 @@ function DeveloperGameEditPage() {
   }, []);
 
   async function saveEditedGameInfo(game: gameType) {
-    await fetch(`http://localhost:8000/games/${id}/`, {
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      method: 'PATCH',
-      body: JSON.stringify(game)
-    });
-
+    await DjangoBackend.patch(`/games/${id}/`, game);
     setUpdatedPopupOpen(true);
   }
 
