@@ -113,7 +113,7 @@ Pavyzdžiui sukuriate API endpoint'ą `localhost:8000/games/`, kuris grąžina v
 
 Tad nors nebūtina, stipriai rekomenduoju parsisiųsti [Postman](https://www.postman.com/downloads/) programą. Joje tiesiog galima patogiai daryti visus HTTP requestu'us, juos išsaugoti ir dalintis su kitais.
 
-Parašiau jums šiokį tokį *template*, kad lengviau būtų testuoti savo kuriamą kodą. Atsidarius Postman, viršuje matysite `Import` mygtuką, su kuriuo galėsite importuoti [šį failą](FILE).
+Parašiau jums šiokį tokį *template*, kad lengviau būtų testuoti savo kuriamą kodą. Atsidarius Postman, viršuje matysite `Import` mygtuką, su kuriuo galėsite importuoti failą, kurį atsiųsiu į Discord.
 
 Tuomet, galite spausti, pavyzdžiui, "Login as Gearbox Games" ir būsite prisijungęs kaip tas kūrėjas. Jei tada paspausite "Get current Developer", jums išmes dabar prisijungusio kūrėjo informaciją (t.y. Gearbox Games).
 
