@@ -84,6 +84,13 @@ pip install -r requirements.txt
 
 Tai instaliuos visas reikiamas biblotekas.
 
+> [!CAUTION]
+> Jei jums prireiks naujų bibliotekų, jas instaliavę būtinai panaudokite komandą (kol esate `server` aplanke)
+> ```
+> pip freeze > requirements.txt
+> ```
+> Tai išsaugos instaliuotą biblioteką į failą. Kai papushinsite jį, kiti irgi galės parsisiųsti naujas bibliotekas su prieštai minėta komanda.
+
 Paskutinis žingsnis yra įsikelti `.env` failą į `server` aplanką, kuri turėjau jums atsiųsti.
 
 # Paleidimas

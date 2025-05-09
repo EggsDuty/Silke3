@@ -42,9 +42,13 @@ function ExampleComponent() {
     return (
         <h1>{ loading ? "Loading..." : user.username }</h1>
     );
+}
 ```
 
-Kaip matome, taip pat suteikiamas kintamasis `loading`. `user` kintamasis gali būti `null`, net jei naudotojas prisijungęs, kol `loading` yra `true`. Taigi, įsitikinkite, kad sistema užsikrovė prieš darant veiksmus su `user`.7
+Kaip matome, taip pat suteikiamas kintamasis `loading`. `user` kintamasis gali būti `null`, net jei naudotojas prisijungęs, kol `loading` yra `true`. Taigi, įsitikinkite, kad sistema užsikrovė prieš darant veiksmus su `user`.
+
+> [!IMPORTANT]
+> Visi mano sukurti naudotojai sistemoje turi slaptažodį 'test'. O jų email yra jų email, kuri galite rasti arba Admin puslapyje (vėliau sužinosite) arba duomenų bazėje (irgi vėliau).
 
 ### HTTP requests
 
@@ -53,6 +57,9 @@ Atlikti request'ą į mūsų Django projektą yra paprasta pasinaudojus `DjangoB
 ```tsx
 const developerResponse = await DjangoBackend.get('/developer/about/');
 ```
+
+> [!NOTE]
+> Kaip matome, nereikia visos pradžios `localhost:8000`, užtenka tik galo.
 
 Apie autentifikacija iš front-end pusės galvoti nereikia - viskas atliekama automatiškai. Pavyzdžiui, šiame pavyzdyje automatiškai paėmama dabar prisijungusio kūrėjo informacija (bet tik todėl, kad Django pusėje '/developer/about/' sukurtas tai padaryti).
 
@@ -102,7 +109,17 @@ Kaip matome, galima paduoti ir `requiredRole` `Role.Developer` arba `Role.Client
 
 ## Postman
 
-Pavyzdžiui sukuriate API endpoint'ą `localhost:8000/games/`, kuris grąžina visus žaidimus sistemoje. Norite patikrinti, ar jis veikia. Per naršyklę tai padaryti galite nueję į `localhost:8000/games/`. Tačiau, jums išmes pranešimą, kad esate neprisijungęs. 
+Pavyzdžiui sukuriate API endpoint'ą `localhost:8000/games/`, kuris grąžina visus žaidimus sistemoje. Norite patikrinti, ar jis veikia. Per naršyklę tai padaryti galite nueję į `localhost:8000/games/`. Tačiau, jums išmes pranešimą, kad esate neprisijungęs.  Kita problema yra, kad iš naršyklės nepadarysite POST request'o, nes negalėsite siųsti jokios informacijos.
+
+Tad nors nebūtina, stipriai rekomenduoju parsisiųsti [Postman](https://www.postman.com/downloads/) programą. Joje tiesiog galima patogiai daryti visus HTTP requestu'us, juos išsaugoti ir dalintis su kitais.
+
+Parašiau jums šiokį tokį *template*, kad lengviau būtų testuoti savo kuriamą kodą. Atsidarius Postman, viršuje matysite `Import` mygtuką, su kuriuo galėsite importuoti [šį failą](FILE).
+
+Tuomet, galite spausti, pavyzdžiui, "Login as Gearbox Games" ir būsite prisijungęs kaip tas kūrėjas. Jei tada paspausite "Get current Developer", jums išmes dabar prisijungusio kūrėjo informaciją (t.y. Gearbox Games).
+
+Būtina būti bent kažkuo prisijungus, kitaip neleis dauguma dalykų daryti, nes mūsų *default* `permission_class` yra `IsAuthenticated`, apie ką sužinosite vėliau.
+
+Kai kursite savo request'us, jei prireiks `body` (darant POST, PATCH arba PUT), pasirinkite `raw` ir tada `JSON` ir tuomet įveskite savo reikiama informacija JSON formatu. Jei nelabai aišku, bandykite pasižiūrėti mano jau sukuruts kaip pavyzdį.
 
 ## Django + DRF
 
