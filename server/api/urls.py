@@ -1,20 +1,18 @@
 from rest_framework.routers import DefaultRouter
 from django.urls import path
-from . import views
-
-urlpatterns = [
-    #path('developer/games/', views.retrieveAllDeveloperInfo),
-    #path('developer/games/<int:pk>/', views.retrieveAllGameInfo),
-    #path('developer/games/<int:pk>/delete', views.deleteGame),
-    #path('developer/games/<int:pk>/update', views.updateAllGameInfo),
-    #path('developer/games/create', views.addGame),
-    
-    #path('games/', views.GameViewSet.as_view()),
-]
+from api import views
 
 router = DefaultRouter()
 
-router.register('developer', views.DeveloperOwnViewSet, basename="developer")
-router.register('games', views.GameViewSet)
+# Regular routes
+urlpatterns = [
+    path('developer/about/', views.DeveloperController.DeveloperOwnView.as_view()),
+    path('developer/games/', views.DeveloperController.DeveloperOwnGames.as_view()),
+    path('developer/info/', views.DeveloperController.DeveloperInfoView.as_view()),
+]
+
+
+# Viewset routes
+router.register('games', views.GameController.GameViewSet)
 
 urlpatterns += router.urls
