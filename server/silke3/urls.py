@@ -24,11 +24,11 @@ urlpatterns = [
 
     path('', include('api.urls')),
 
-    path('api/token/', views.CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/token/refresh/', views.CustomTokenRefreshView.as_view(), name='token_refresh'),
-    path('api/register/', views.register),
-    path('api/authenticated/', views.is_authenticated),
-    path('api/logout/', views.logout),
+    path('api/token/', views.AuthController.CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', views.AuthController.CustomTokenRefreshView.as_view(), name='token_refresh'),
+    path('api/register/', views.AuthController.register),
+    path('api/authenticated/', views.AuthController.is_authenticated),
+    path('api/logout/', views.AuthController.logout),
 
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/schema/swagger-ui/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
