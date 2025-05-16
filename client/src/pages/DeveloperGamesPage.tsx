@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { developerSchema, developerType, gameSchema, gameType } from "../components/types";
-import { z } from "zod";
+import { developerSchema, developerType, gameType } from "../components/types";
 
 import { PencilSquareIcon, TrashIcon, CheckIcon, XMarkIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
 import { Description, Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
@@ -22,14 +21,16 @@ function DeveloperGamesPage() {
     const [developerGames, setDeveloperGames] = useState<gameType[]>([]);
 
     async function retrieveAllDeveloperInfo() {
-        const developerResponse = await DjangoBackend.get('/developer/about/');
-        const gottenDeveloper = developerSchema.parse(developerResponse.data);
+        const developerInfo = await DjangoBackend.get('/developer/info/');
+        const allDeveloperInfo = developerSchema.parse(developerInfo.data);
 
-        const developerGamesResponse = await DjangoBackend.get('/developer/games/');
-        const gottenGames = z.array(gameSchema).parse(developerGamesResponse.data);
+        //const developerGamesResponse = await DjangoBackend.get('/developer/games/');
+        //const gottenGames = z.array(gameSchema).parse(developerInfo.data);
 
-        setDeveloper(gottenDeveloper);
-        setDeveloperGames(gottenGames);
+        setDeveloper(allDeveloperInfo);
+        if (allDeveloperInfo.games) {
+            setDeveloperGames(allDeveloperInfo.games);
+        }
     }
 
     useEffect(() => {

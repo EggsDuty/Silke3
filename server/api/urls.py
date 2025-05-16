@@ -1,6 +1,6 @@
 from rest_framework.routers import DefaultRouter
 from django.urls import path
-from . import views
+from api import views
 
 router = DefaultRouter()
 
@@ -8,6 +8,7 @@ router = DefaultRouter()
 urlpatterns = [
     path('developer/about/', views.DeveloperController.DeveloperOwnView.as_view()),
     path('developer/games/', views.DeveloperController.DeveloperOwnGames.as_view()),
+    path('developer/info/', views.DeveloperController.DeveloperInfoView.as_view()),
 ]
 
 

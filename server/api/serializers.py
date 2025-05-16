@@ -131,3 +131,29 @@ class UserWithClientSerializer(serializers.ModelSerializer):
             'role',
             'client'
         )
+
+class NestedGameSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Game
+        fields = (
+            'id',
+            'name',
+            'description',
+            'release_date',
+            'price',
+            'client_visibility',
+            'steam_id',
+        )
+
+class DeveloperWithGamesSerializer(serializers.ModelSerializer):
+        games = NestedGameSerializer(read_only=True, many=True)
+
+        class Meta:
+            model = Developer
+            fields = (
+                'developer_name',
+                'description',
+                'country_established',
+                'established_at',
+                'games',
+            )

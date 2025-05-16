@@ -32,6 +32,7 @@ export const developerSchema = z
     description: z.string().optional(),
     country_established: z.string().max(50, "Name should be less than 50 characters.").optional(),
     established_at: z.string().date(),
+    games: z.array(gameSchema).optional(),
   })
 
 export type developerType = z.infer<typeof developerSchema>;
