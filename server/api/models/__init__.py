@@ -3,3 +3,4 @@ from .Game import Game
 from .User import User
 from .Client import Client
 from .Developer import Developer
+from .Genre import Genre

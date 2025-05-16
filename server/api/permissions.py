@@ -21,4 +21,7 @@ class IsCreatorOrReadOnly(BasePermission):
         return request.user.is_developer()
 
     def has_object_permission(self, request, view, obj):
+        if request.method in SAFE_METHODS:
+            return True
+        
         return obj.developer == request.user.developer

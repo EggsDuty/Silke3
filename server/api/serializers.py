@@ -3,16 +3,24 @@ from .models import Game
 from .models import User, Client, Developer
     
 class GameSerializer(serializers.ModelSerializer):
+    genres = serializers.SlugRelatedField(
+        read_only=True,
+        many=True,
+        slug_field = 'name'
+    )
+
     class Meta:
         model = Game
         fields = (
             'id',
             'name',
             'description',
+            'rating',
             'release_date',
             'price',
             'client_visibility',
             'steam_id',
+            'genres',
             'developer'
         )
 

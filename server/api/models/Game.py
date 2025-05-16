@@ -18,4 +18,4 @@ class Game(models.Model):
     developer = models.ForeignKey(Developer, on_delete=models.RESTRICT, related_name="games")
 
     def __str__(self):
-        return f"{self.steam_id} {self.name}"
+        return f"{self.id}: {self.steam_id} {self.name}"

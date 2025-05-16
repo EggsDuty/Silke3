@@ -1,10 +1,11 @@
 from decimal import Decimal
+import random
 import urllib.request, json, re
 
 import dateutil.parser
 
 from django.core.management.base import BaseCommand, CommandError
-from api.models import Developer, Game
+from api.models import Developer, Game, Genre
 
 from django.contrib.auth import get_user_model
 UserModel = get_user_model()
@@ -56,14 +57,40 @@ class Command(BaseCommand):
                         user=UserModel.objects.get(email=fake_email)
                     )
 
-                Game.objects.create(
+                try:
+                    possible_rating = Decimal(game_data['metacritic']['score'])
+                except:
+                    self.stdout.write(
+                        self.style.WARNING(f'Rating not found on game {game_id}')
+                    )
+                    possible_rating = random.randint(50,100)
+
+                new_game = Game.objects.create(
                     name = game_data['name'],
                     description = game_data['short_description'],
                     release_date = dateutil.parser.parse(game_data['release_date']['date']).strftime("%Y-%m-%d"),
+                    rating = possible_rating,
                     price = Decimal(game_data['price_overview']['initial']) / 100,
                     steam_id = int(game_data['steam_appid']),
                     developer = developer
                 )
+
+                try:
+                    genres = game_data['genres']
+                    for genre in genres:
+                        genre = genre['description']
+
+                        new_genre = None
+                        if Genre.objects.filter(name=genre).exists():
+                            new_genre = Genre.objects.get(name=genre)
+                        else:
+                            new_genre = Genre.objects.create(
+                                name = genre
+                            )
+                        new_game.genres.add(new_genre)
+                except:
+                    raise CommandError(f'Something went wrong with setting genres on {game_id}')
+
             except:
                 raise CommandError(f'Something went wrong with getting game {game_id}')
 
