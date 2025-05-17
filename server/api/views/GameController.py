@@ -1,10 +1,10 @@
 from rest_framework.permissions import IsAuthenticated
 from api.permissions import IsCreatorOrReadOnly
 from rest_framework.response import Response
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, generics
 
-from api.serializers import GameSerializer
-from api.models import Game
+from api.serializers import GameSerializer, GenreSerializer, OperatingSystemSerializer
+from api.models import Game, Genre, OperatingSystem
 
 class GameViewSet(viewsets.ModelViewSet):
     queryset = Game.objects.all()
@@ -18,3 +18,12 @@ class GameViewSet(viewsets.ModelViewSet):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+
+class GenreView(generics.ListAPIView):
+    queryset = Genre.objects.all()
+    serializer_class = GenreSerializer
+
+class OperatingSystemsView(generics.ListAPIView):
+    queryset = OperatingSystem.objects.all()
+    serializer_class = OperatingSystemSerializer

@@ -10,22 +10,56 @@ from api.models import Developer, Game
 from api.permissions import IsDeveloper
     
 class DeveloperOwnView(generics.RetrieveAPIView):
-    serializer_class = DeveloperSerializer
-    permission_classes = [IsAuthenticated&(IsDeveloper|IsAdminUser)]
+	serializer_class = DeveloperSerializer
+	permission_classes = [IsAuthenticated&(IsDeveloper|IsAdminUser)]
 
-    def get_object(self):
-        return get_object_or_404(Developer, user=self.request.user)
+	def get_object(self):
+		return get_object_or_404(Developer, user=self.request.user)
     
 class DeveloperOwnGames(generics.ListAPIView):
-    serializer_class = GameSerializer
-    permission_classes = [IsAuthenticated&(IsDeveloper|IsAdminUser)]
+	serializer_class = GameSerializer
+	permission_classes = [IsAuthenticated&(IsDeveloper|IsAdminUser)]
 
-    def get_queryset(self):
-        return self.request.user.developer.games
+	def get_queryset(self):
+		return self.request.user.developer.games
     
 class DeveloperInfoView(generics.RetrieveAPIView):
-    serializer_class = DeveloperWithGamesSerializer
-    permission_classes = [IsAuthenticated&(IsDeveloper|IsAdminUser)]
+	serializer_class = DeveloperWithGamesSerializer
+	permission_classes = [IsAuthenticated&(IsDeveloper|IsAdminUser)]
 
-    def get_object(self):
-        return get_object_or_404(Developer, user=self.request.user)
+	def get_object(self):
+		return get_object_or_404(Developer, user=self.request.user)
+    
+@api_view(["POST"])
+def check_if_mandatory_fields_are_filled(request):
+	data = request.data
+
+	if (data["validation_type"] == "steam"):
+		if (data["data"] != ""): 
+			return Response({"valid": True})
+		return Response({"valid": False})
+
+	if (data["validation_type"] == "manual"):
+		game = data["data"]
+		if (game["name"] == "" or game["release_date"] == ""): 
+			return Response({"valid": False})
+		return Response({"valid": True})
+
+@api_view(["POST"])
+def check_if_input_length_valid(request):
+	data = request.data
+
+	if (data["validation_type"] == "steam"):
+		if (len(data["data"]) <= 10): 
+			return Response({"valid": True})
+		return Response({"valid": False})
+	
+	if (data["validation_type"] == "manual"):
+		game = data["data"]
+		if (len(game["name"]) > 100): 
+			return Response({"valid": False})
+		if (len(game["price"]) > 10): 
+			return Response({"valid": False})
+		if (len(game["name"]) > 10): 
+			return Response({"valid": False})
+		return Response({"valid": True})
