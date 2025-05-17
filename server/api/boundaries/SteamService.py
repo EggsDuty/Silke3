@@ -1,0 +1,53 @@
+import random
+import urllib.request, json
+import dateutil.parser
+from decimal import Decimal
+
+from api.models import Genre
+
+class SteamService():
+	def get_steam_game(request, id):
+		developer = request.user.developer
+
+		url = "https://store.steampowered.com/api/appdetails?appids=" + str(id)
+
+		with urllib.request.urlopen(url) as response:
+			game_json = response.read()
+
+		game_dict = json.loads(game_json)
+		game_data = game_dict[str(id)]['data']
+		try:
+			possible_rating = Decimal(game_data['metacritic']['score'])
+		except:	
+			possible_rating = random.randint(50,100)
+
+		genre_ids = []
+		genres = game_data['genres']
+		for genre in genres:
+			genre = genre['description']
+
+			new_genre = None
+			if Genre.objects.filter(name=genre).exists():
+				new_genre = Genre.objects.get(name=genre)
+			else:
+				new_genre = Genre.objects.create(
+					name = genre
+				)
+			genre_ids.append(new_genre.id)
+
+		parsed_game_data = {
+			"name": game_data['name'],
+			"description": game_data['short_description'],
+			"rating": possible_rating,
+			"release_date": dateutil.parser.parse(game_data['release_date']['date']).strftime("%Y-%m-%d"),
+			"price": Decimal(game_data['price_overview']['initial']) / 100,
+			"client_visibility": False,
+			"steam_id": int(game_data['steam_appid']),	
+			"genres": genre_ids,
+			"developer": developer.pk
+		}
+
+		return parsed_game_data
+	
+	#def get_player_info(data):
+	    

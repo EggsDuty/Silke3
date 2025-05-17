@@ -1,6 +1,6 @@
 from rest_framework import serializers
-from .models import Game
-from .models import User, Client, Developer
+
+from api.models import Genre, Game, User, Client, Developer, OperatingSystem
     
 class GameSerializer(serializers.ModelSerializer):
     genres = serializers.SlugRelatedField(
@@ -34,6 +34,31 @@ class GameSerializer(serializers.ModelSerializer):
                 "Price must be positive."
             )
         return value
+    
+class GameCreateSerializer(serializers.ModelSerializer):
+    genres = serializers.PrimaryKeyRelatedField(
+        queryset = Genre.objects.all(),
+        many=True
+    )
+
+    class Meta:
+        model = Game
+        fields = (
+            'id',
+            'name',
+            'description',
+            'rating',
+            'release_date',
+            'price',
+            'client_visibility',
+            'steam_id',
+            'genres',
+            'developer'
+        )
+
+    extra_kwargs = {
+        'id': {'read_only': True},
+    }
     
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -154,14 +179,30 @@ class NestedGameSerializer(serializers.ModelSerializer):
         )
 
 class DeveloperWithGamesSerializer(serializers.ModelSerializer):
-        games = NestedGameSerializer(read_only=True, many=True)
+    games = NestedGameSerializer(read_only=True, many=True)
 
-        class Meta:
-            model = Developer
-            fields = (
-                'developer_name',
-                'description',
-                'country_established',
-                'established_at',
-                'games',
-            )
+    class Meta:
+        model = Developer
+        fields = (
+            'developer_name',
+            'description',
+            'country_established',
+            'established_at',
+            'games',
+        )
+
+class GenreSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Genre
+        fields = (
+            'id',
+            'name',
+        )
+
+class OperatingSystemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OperatingSystem
+        fields = (
+            'id',
+            'name',
+        )
