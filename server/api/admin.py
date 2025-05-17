@@ -7,4 +7,4 @@ admin.site.register(models.Game)
 admin.site.register(models.Client)
 admin.site.register(models.Developer)
 admin.site.register(models.Genre)
-
+admin.site.register(models.Cart)
