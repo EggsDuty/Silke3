@@ -27,7 +27,7 @@ urlpatterns = [
     path('api/token/', views.AuthController.CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', views.AuthController.CustomTokenRefreshView.as_view(), name='token_refresh'),
     path('api/register/', views.AuthController.register),
-    path('api/authenticated/', views.AuthController.is_authenticated),
+    path('api/authenticated/', views.ProfileController.is_authenticated),
     path('api/logout/', views.AuthController.logout),
 
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
