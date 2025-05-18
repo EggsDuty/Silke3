@@ -1,6 +1,5 @@
 from django.db import models
 from .User import User
-from .WalletTransaction import WalletTransaction
 
 class Wallet(models.Model):
     sum = models.DecimalField(max_digits=7, decimal_places=2, default = 0)

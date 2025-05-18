@@ -229,3 +229,6 @@ class CartSerializer(serializers.ModelSerializer):
         fields = (
             'games',
         )
+
+class OrderSerializer(serializers.ModelSerializer):
+    pass
