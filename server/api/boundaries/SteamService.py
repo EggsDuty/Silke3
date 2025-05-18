@@ -15,6 +15,12 @@ class SteamService():
 			game_json = response.read()
 
 		game_dict = json.loads(game_json)
+
+		success = game_dict[str(id)]['success']
+
+		if (success == False):
+			return False
+
 		game_data = game_dict[str(id)]['data']
 		try:
 			possible_rating = Decimal(game_data['metacritic']['score'])
