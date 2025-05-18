@@ -9,7 +9,7 @@ class Game(models.Model):
     release_date = models.DateField()
     rating = models.IntegerField(blank=True, null=True)
     price = models.DecimalField(max_digits=7, decimal_places=2)
-    image = models.TextField(null=True)
+    image = models.TextField(blank=True, null=True)
     client_visibility = models.BooleanField(default=False)
     steam_id = models.PositiveIntegerField(blank=True, null=True)
 
