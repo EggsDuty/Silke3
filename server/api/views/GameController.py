@@ -3,7 +3,7 @@ from api.permissions import IsCreatorOrReadOnly
 from rest_framework.response import Response
 from rest_framework import viewsets, status, generics
 
-from api.serializers import GameSerializer, GenreSerializer, OperatingSystemSerializer
+from api.serializers import GameSerializer, GenreSerializer, OperatingSystemSerializer, GameCreateSerializer
 from api.models import Game, Genre, OperatingSystem
 
 class GameViewSet(viewsets.ModelViewSet):
@@ -13,7 +13,7 @@ class GameViewSet(viewsets.ModelViewSet):
     
     def create(self, request):
         request.data['developer'] = request.user.id
-        serializer = GameSerializer(data=request.data, many=False)
+        serializer = GameCreateSerializer(data=request.data, many=False)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)

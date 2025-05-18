@@ -5,6 +5,20 @@ export enum Role {
   Client = 1,
 }
 
+const systemRequirements = z
+  .object({
+    processor: z.string().optional(),
+    RAM: z.number().int().nonnegative("RAM should be positive.").optional(),
+    graphics_card: z.string().optional(),
+    storage: z.number().int().nonnegative("Storage should be positive.").optional(),
+  })
+
+const genre = z
+  .object({
+    id: z.number().int(),
+    name: z.string().optional(),
+  })
+
 export const gameSchema = z
   .object({
     id: z.number().int(),
@@ -15,6 +29,8 @@ export const gameSchema = z
     image: z.any().optional(),
     client_visibility: z.boolean(),
     steam_id: z.number().int().nonnegative().nullish(),
+    genres: z.array(genre).optional(),
+    system_requirements: systemRequirements.optional(),
   })
 
 export type gameType = z.infer<typeof gameSchema>;

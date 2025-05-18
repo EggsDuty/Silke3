@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { gameSchema } from "../components/types";
+import { gameSchema, gameType } from "../components/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
@@ -62,6 +62,7 @@ function DeveloperGameAddPage() {
 		let data
 		if (option == "manual") data = getValues()
 		if (option == "steam") data = steamCode
+		if (data === undefined) return;
 	
 		const areMandatoryFieldsFilled = await DjangoBackend.post('developer/game/fieldValidation/', {
 			validation_type: option,
@@ -83,61 +84,52 @@ function DeveloperGameAddPage() {
 			return
 		}
 		setError("")
+		
+		
+		//if (data["price"] === ) {
 
-		let gameToBeSaved;
-		if (option == "steam") {
-			DjangoBackend.get(`steam/game/${data}/`).then((game) => {
-				console.log(game)
-			})
+		//}
+
+		if (option == "manual") {
+			const gameToBeSaved = (data as gameType)
+			if (!gameToBeSaved["price"]) {
+				gameToBeSaved["price"] = 0
+			}
+
+			if (gameToBeSaved.system_requirements) {
+				for (const key of Object.keys(gameToBeSaved.system_requirements) as Array<keyof typeof gameToBeSaved.system_requirements>) {
+					const val = gameToBeSaved.system_requirements[key];
+					if (val === "" || val == null) {
+						delete gameToBeSaved.system_requirements[key];
+					}
+				}
+
+				if (Object.keys(gameToBeSaved.system_requirements).length === 0) {
+					delete gameToBeSaved.system_requirements;
+				}
+			}
+			
+			console.log(gameToBeSaved)
+			//if (chosenGenres.length !== 0)
+				//gameToBeSaved["genres"] = chosenGenres
+			await DjangoBackend.post('/games/', gameToBeSaved)
 		}
+		else if (option == "steam") {
+			const gameToBeSaved = await DjangoBackend.get(`steam/game/${data}/`)
+			if (!checkIfSteamReplyIsValid(gameToBeSaved.status)) return
+
+			await DjangoBackend.post('/games/', gameToBeSaved)
+		}
+		
 
 	}
 
-	async function addSteamGame() {
-		const areMandatoryFieldsFilled = await DjangoBackend.post('developer/game/fieldValidation/', {
-			validation_type: "steam",
-			code: steamCode
-		})
-		if (!areMandatoryFieldsFilled.data.valid) {
-			setError("Code field empty")
-			return
+	function checkIfSteamReplyIsValid(status: number): boolean {
+		if (status !== 200) {
+			setError("Could not retrieve game. Please check if the steam code is valid")
+			return false
 		}
-
-		const areInputLengthValid = await DjangoBackend.post('developer/game/inputLengthValidation/', {
-			validation_type: "steam",
-			code: steamCode
-		})
-		if (!areInputLengthValid.data.valid) {
-			setError("Code too long")
-			return
-		}
-		setError("")
-
-	}
-
-	async function addManualGame(game: gameCreateType) {
-		const areMandatoryFieldsFilled = await DjangoBackend.post('developer/game/fieldValidation/', {
-			validation_type: "manual",
-			game: game
-		})
-		if (!areMandatoryFieldsFilled.data.valid) {
-			setError("Mandatory fields empty")
-			return
-		}
-
-		const areInputLengthValid = await DjangoBackend.post('developer/game/inputLengthValidation/', {
-			validation_type: "manual",
-			game: game
-		})
-		if (!areInputLengthValid.data.valid) {
-			setError("Some inputs are too long")
-			return
-		}
-		setError("")
-
-		await DjangoBackend.post('/games/', game);
-
-		setCreatedPopupOpen(true);
+		return true
 	}
 
 	return (
@@ -236,15 +228,62 @@ function DeveloperGameAddPage() {
 								}
 							</div>
 						</div>
+
+						<div className="flex flex-col space-y-2 text-gray-300 w-[50vw]">
+							<label>Processor</label>
+							<input
+								{...register("system_requirements.processor")}
+								type="text"
+								placeholder="Processor"
+								className="border p-1 bg-black/50 rounded-sm"
+							>
+							</input>
+						</div>
+
+						<div className="flex flex-col space-y-2 text-gray-300 w-[50vw]">
+							<label>RAM</label>
+							<input
+								{...register("system_requirements.RAM")}
+								type="number"
+								placeholder="0"
+								step={1}
+								className="border p-1 bg-black/50 rounded-sm"
+							>
+							</input>
+						</div>
+
+						<div className="flex flex-col space-y-2 text-gray-300 w-[50vw]">
+							<label>Graphics card</label>
+							<input
+								{...register("system_requirements.graphics_card")}
+								type="text"
+								placeholder="Graphics card"
+								className="border p-1 bg-black/50 rounded-sm"
+							>
+							</input>
+						</div>
+
+						<div className="flex flex-col space-y-2 text-gray-300 w-[50vw]">
+							<label>Storage</label>
+							<input
+								{...register("system_requirements.storage")}
+								type="number"
+								placeholder="0"
+								step={1}
+								className="border p-1 bg-black/50 rounded-sm"
+							>
+							</input>
+						</div>
+
 						{errors.steam_id && (
 							<p className="text-red-700">{`${errors.steam_id.message}`}</p>
 						)}
 
 						<button disabled={isSubmitting} className="bg-emerald-800/80 hover:bg-emerald-800/60 text-gray-300 mt-3 px-3 py-1 text-xl border cursor-pointer text-center w-max rounded-md disabled:bg-green-100 disabled:cursor-not-allowed" type="submit">Create</button>
+						{error &&
+							<p className="text-red-700">{error}</p>
+						}
 					</form>
-					{error &&
-						<p className="text-red-700">{error}</p>
-					}
 				</>
 			}
 

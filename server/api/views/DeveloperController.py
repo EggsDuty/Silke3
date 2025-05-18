@@ -1,3 +1,4 @@
+import re
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.exceptions import PermissionDenied, ParseError
 from rest_framework.response import Response
@@ -58,8 +59,15 @@ def check_if_input_length_valid(request):
 		game = data["data"]
 		if (len(game["name"]) > 100): 
 			return Response({"valid": False})
-		if (len(game["price"]) > 10): 
+		if (len(re.sub(r"\.", "", str(game["price"]))) > 7): 
 			return Response({"valid": False})
-		if (len(game["name"]) > 10): 
-			return Response({"valid": False})
+		if("system_requirements" in game):
+			if (len(game["system_requirements"]["processor"]) > 75): 
+				return Response({"valid": False})
+			if (len(str(game["system_requirements"]["RAM"])) > 3): 
+				return Response({"valid": False})
+			if (len(game["system_requirements"]["graphics_card"]) > 75): 
+				return Response({"valid": False})
+			if (len(str(game["system_requirements"]["storage"])) > 6): 
+				return Response({"valid": False})
 		return Response({"valid": True})

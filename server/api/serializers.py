@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from api.models import Genre, Game, User, Client, Developer, OperatingSystem
+from api.models import Genre, Game, User, Client, Developer, OperatingSystem, SystemRequirements
     
 class GameSerializer(serializers.ModelSerializer):
     genres = serializers.SlugRelatedField(
@@ -21,7 +21,7 @@ class GameSerializer(serializers.ModelSerializer):
             'client_visibility',
             'steam_id',
             'genres',
-            'developer'
+            'developer',
         )
 
     extra_kwargs = {
@@ -35,11 +35,24 @@ class GameSerializer(serializers.ModelSerializer):
             )
         return value
     
+class SystemRequirementsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SystemRequirements
+        fields = (
+            'processor',
+            'RAM',
+            'graphics_card',
+            'storage',
+        )
+
 class GameCreateSerializer(serializers.ModelSerializer):
     genres = serializers.PrimaryKeyRelatedField(
         queryset = Genre.objects.all(),
-        many=True
+        many=True,
+        required=False,
+        allow_null = True
     )
+    system_requirements = SystemRequirementsSerializer(required=False)
 
     class Meta:
         model = Game
@@ -53,13 +66,14 @@ class GameCreateSerializer(serializers.ModelSerializer):
             'client_visibility',
             'steam_id',
             'genres',
-            'developer'
+            'system_requirements',
+            'developer',
         )
 
     extra_kwargs = {
         'id': {'read_only': True},
     }
-    
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
