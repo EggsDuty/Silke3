@@ -4,6 +4,7 @@ import DeveloperGamesPage from "./pages/DeveloperGamesPage";
 import DeveloperGameEditPage from "./pages/DeveloperGameEditPage";
 import DeveloperGameAddPage from "./pages/DeveloperGameAddPage";
 import GamePage from "./pages/GamePage";
+import CartViewPage from "./pages/CartViewPage";
 import NavBar from "./components/NavBar";
 import LoginPage from "./pages/LoginPage";
 import { AuthProvider } from "./components/api/AuthProvider";
@@ -23,6 +24,7 @@ function App() {
             <Route path='/developer/games/:id/edit' element={<DeveloperGameEditPage />} />
             <Route path='/games/:id' element={<PrivateRoute requiredRole={Role.Developer}><GamePage /></PrivateRoute>} />
             <Route path='/login' element={<LoginPage />} />
+            <Route path='/carts' element={<CartViewPage />} />
           </Routes>
         </AuthProvider>
       </BrowserRouter>

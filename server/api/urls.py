@@ -21,5 +21,5 @@ urlpatterns = [
 
 # Viewset routes
 router.register('games', views.GameController.GameViewSet)
-
+router.register('carts', views.CartController.CartViewSet)
 urlpatterns += router.urls

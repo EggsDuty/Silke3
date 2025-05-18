@@ -34,6 +34,7 @@ export const gameSchema = z
   })
 
 export type gameType = z.infer<typeof gameSchema>;
+export const gamesSchema = z.array(gameSchema);
 
 export const clientSchema = z
   .object({
