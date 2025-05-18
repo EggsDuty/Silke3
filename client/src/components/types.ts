@@ -81,3 +81,21 @@ export const userLoginSchema = z
   })
 
 export type userLoginType = z.infer<typeof userLoginSchema>;
+
+export const registerDeveloperSchema = z
+  .object({
+    ...userSchema.omit({ id: true, created_at: true, developer: true, client: true }).shape,
+    password: z.string(),
+    ...developerSchema.omit({ games: true }).shape,
+  })
+
+export type registerDeveloperType = z.infer<typeof registerDeveloperSchema>;
+
+export const registerClientSchema = z
+  .object({
+    ...userSchema.omit({ id: true, created_at: true, developer: true, client: true }).shape,
+    password: z.string(),
+    ...clientSchema.shape,
+  })
+
+export type registerClientType = z.infer<typeof registerClientSchema>;
