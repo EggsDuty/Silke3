@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export enum Role {
-  Developer = 0,
-  Client = 1,
+  developer = 0,
+  client = 1,
 }
 
 const systemRequirements = z
@@ -35,6 +35,7 @@ export const gameSchema = z
   })
 
 export type gameType = z.infer<typeof gameSchema>;
+export const gamesSchema = z.array(gameSchema);
 
 export const clientSchema = z
   .object({

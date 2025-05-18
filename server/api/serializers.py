@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from api.models import Genre, Game, User, Client, Developer, OperatingSystem, SystemRequirements
+from api.models import Genre, Game, User, Client, Developer, OperatingSystem, SystemRequirements, Cart
     
 class GameSerializer(serializers.ModelSerializer):
     genres = serializers.SlugRelatedField(
@@ -236,3 +236,15 @@ class OperatingSystemSerializer(serializers.ModelSerializer):
             'id',
             'name',
         )
+
+class CartSerializer(serializers.ModelSerializer):
+    games = NestedGameSerializer(read_only=True, many=True)
+
+    class Meta:
+        model = Cart 
+        fields = (
+            'games',
+        )
+
+class OrderSerializer(serializers.ModelSerializer):
+    pass
