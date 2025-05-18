@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export enum Role {
-  Developer = 0,
-  Client = 1,
+  developer = 0,
+  client = 1,
 }
 
 const systemRequirements = z

@@ -9,6 +9,9 @@ urlpatterns = [
     path('developer/about/', views.DeveloperController.DeveloperOwnView.as_view()),
     path('developer/games/', views.DeveloperController.DeveloperOwnGames.as_view()),
     path('developer/info/', views.DeveloperController.DeveloperInfoView.as_view()),
+    path('games/recommended/', views.GameRecommendationController.RecommendedGamesView.as_view()),
+    path('games/recommended/more/', views.GameRecommendationController.MoreRecommendedGamesView.as_view()),
+    path('client/games/', views.ProfileController.ClientOwnedGames.as_view()),
     path('developer/game/fieldValidation/', views.DeveloperController.check_if_mandatory_fields_are_filled),
     path('developer/game/inputLengthValidation/', views.DeveloperController.check_if_input_length_valid),
 

@@ -10,6 +10,7 @@ import LoginPage from "./pages/LoginPage";
 import { AuthProvider } from "./components/api/AuthProvider";
 import PrivateRoute from "./components/api/PrivateRoute";
 import { Role } from "./components/types";
+import GameRecommendationPage from "./pages/GameRecommendationPage";
 
 function App() {
   return (
@@ -22,7 +23,8 @@ function App() {
             <Route path='/developer/games' element={<DeveloperGamesPage />} />
             <Route path='/developer/games/create' element={<DeveloperGameAddPage />} />
             <Route path='/developer/games/:id/edit' element={<DeveloperGameEditPage />} />
-            <Route path='/games/:id' element={<PrivateRoute requiredRole={Role.Developer}><GamePage /></PrivateRoute>} />
+            <Route path='/games/recommended' element={<PrivateRoute requiredRole={Role.client}><GameRecommendationPage /></PrivateRoute>} />
+            <Route path='/games/:id' element={<PrivateRoute requiredRole={Role.developer}><GamePage /></PrivateRoute>} />
             <Route path='/login' element={<LoginPage />} />
             <Route path='/carts' element={<CartViewPage />} />
           </Routes>
