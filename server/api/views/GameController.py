@@ -13,6 +13,9 @@ class GameViewSet(viewsets.ModelViewSet):
     
     def create(self, request):
         request.data['developer'] = request.user.id
+        if ('genre_ids' in request.data):
+            genres = request.data['genre_ids']
+            request.data['genres'] = genres
         serializer = GameCreateSerializer(data=request.data, many=False)
         if serializer.is_valid():
             serializer.save()

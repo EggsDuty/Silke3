@@ -49,25 +49,31 @@ def check_if_mandatory_fields_are_filled(request):
 @api_view(["POST"])
 def check_if_input_length_valid(request):
 	data = request.data
+	validation_type = data.get("validation_type")
 
-	if (data["validation_type"] == "steam"):
-		if (len(data["data"]) <= 10): 
+	if validation_type == "steam":
+		code = data.get("data", "")
+		if len(code) <= 10: 
 			return Response({"valid": True})
 		return Response({"valid": False})
 	
-	if (data["validation_type"] == "manual"):
-		game = data["data"]
-		if (len(game["name"]) > 100): 
+	if validation_type == "manual":
+		game = data.get("data", {})
+		if len(str(game.get("name", ""))) > 100:
 			return Response({"valid": False})
-		if (len(re.sub(r"\.", "", str(game["price"]))) > 7): 
+        
+		price_str = re.sub(r"\.", "", str(game.get("price", "")))
+		if len(price_str) > 7:
 			return Response({"valid": False})
-		if("system_requirements" in game):
-			if (len(game["system_requirements"]["processor"]) > 75): 
-				return Response({"valid": False})
-			if (len(str(game["system_requirements"]["RAM"])) > 3): 
-				return Response({"valid": False})
-			if (len(game["system_requirements"]["graphics_card"]) > 75): 
-				return Response({"valid": False})
-			if (len(str(game["system_requirements"]["storage"])) > 6): 
-				return Response({"valid": False})
+
+		reqs = game.get("system_requirements", {})
+		if len(str(reqs.get("processor", ""))) > 75:
+			return Response({"valid": False})
+		if len(str(reqs.get("RAM", ""))) > 3:
+			return Response({"valid": False})
+		if len(str(reqs.get("graphics_card", ""))) > 75:
+			return Response({"valid": False})
+		if len(str(reqs.get("storage", ""))) > 6:
+			return Response({"valid": False})
+
 		return Response({"valid": True})

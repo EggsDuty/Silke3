@@ -30,6 +30,7 @@ export const gameSchema = z
     client_visibility: z.boolean(),
     steam_id: z.number().int().nonnegative().nullish(),
     genres: z.array(genre).optional(),
+    genre_ids: z.array(z.number().int()).optional(),
     system_requirements: systemRequirements.optional(),
   })
 

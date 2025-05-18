@@ -74,6 +74,22 @@ class GameCreateSerializer(serializers.ModelSerializer):
         'id': {'read_only': True},
     }
 
+    def create(self, validated_data):
+        genre_list = validated_data.pop('genres', [])
+        sys_req_data = validated_data.pop('system_requirements', None)
+
+        game = Game.objects.create(**validated_data)
+
+        if genre_list:
+            game.genres.set(genre_list)
+
+        if sys_req_data:
+            sys_req = SystemRequirements.objects.create(**sys_req_data)
+            game.system_requirements = sys_req
+            game.save()
+
+        return game
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User

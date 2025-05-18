@@ -12,16 +12,21 @@ interface genre {
 	'id': number,
 	'name': string
 }
+const defaultValues: gameCreateType = {
+    name: '',
+    description: '',
+    release_date: '',
+    price: 0,
+    client_visibility: false
+  };
 
 function DeveloperGameAddPage() {
 	const [allGenres, setAllGenres] = useState<genre[]>([]);
-	//const [allOperatingSystems, setAllOperatingSystems] = useState<operatingSystems[]>([]);
 	const [chosenGenres, setChosenGenres] = useState<number[]>([]);
 	const [option, setOption] = useState<"steam" | "manual" | null>(null);
 	const [steamCode, setSteamCode] = useState<string>("");
 	const [error, setError] = useState<string>("");
 	const [createdPopupOpen, setCreatedPopupOpen] = useState(false);
-	//const [priceInput, setPriceInput] = useState<number>(0.00);
 
 	useEffect(() => {
 		DjangoBackend.get('genres/').then((genres) => {
@@ -44,9 +49,10 @@ function DeveloperGameAddPage() {
 		}
 	}
 
-	const { register, getValues, formState: { errors, isSubmitting } } = useForm<gameCreateType>({
+	const { register, getValues, reset, formState: { errors, isSubmitting } } = useForm<gameCreateType>({
 		mode: 'onChange',
-		resolver: zodResolver(gameCreateSchema)
+		resolver: zodResolver(gameCreateSchema),
+		defaultValues
 	});
 
 	function selectSteamCodeOption() {
@@ -60,10 +66,10 @@ function DeveloperGameAddPage() {
 	async function addGame(e?: React.FormEvent<HTMLFormElement>) {
 		if (e) e.preventDefault()
 		let data
-		if (option == "manual") data = getValues()
+		if (option == "manual") data = structuredClone(getValues())
 		if (option == "steam") data = steamCode
 		if (data === undefined) return;
-	
+
 		const areMandatoryFieldsFilled = await DjangoBackend.post('developer/game/fieldValidation/', {
 			validation_type: option,
 			data: data
@@ -85,21 +91,21 @@ function DeveloperGameAddPage() {
 		}
 		setError("")
 		
-		
-		//if (data["price"] === ) {
-
-		//}
 
 		if (option == "manual") {
-			const gameToBeSaved = (data as gameType)
+			const gameToBeSaved = {...(data as gameType)}
 			if (!gameToBeSaved["price"]) {
 				gameToBeSaved["price"] = 0
+			}
+
+			if (chosenGenres.length !== 0) {
+				gameToBeSaved["genre_ids"] = chosenGenres
 			}
 
 			if (gameToBeSaved.system_requirements) {
 				for (const key of Object.keys(gameToBeSaved.system_requirements) as Array<keyof typeof gameToBeSaved.system_requirements>) {
 					const val = gameToBeSaved.system_requirements[key];
-					if (val === "" || val == null) {
+					if (val === "" || val == null || val === undefined) {
 						delete gameToBeSaved.system_requirements[key];
 					}
 				}
@@ -110,18 +116,22 @@ function DeveloperGameAddPage() {
 			}
 			
 			console.log(gameToBeSaved)
-			//if (chosenGenres.length !== 0)
-				//gameToBeSaved["genres"] = chosenGenres
 			await DjangoBackend.post('/games/', gameToBeSaved)
+			setChosenGenres([])
+			reset()
+			setCreatedPopupOpen(true)
 		}
 		else if (option == "steam") {
-			const gameToBeSaved = await DjangoBackend.get(`steam/game/${data}/`)
+			const gameToBeSaved = await DjangoBackend.get(`steam/game/${data}/`, {
+				validateStatus: status => (status >= 200 && status < 300) || status === 404
+			})
 			if (!checkIfSteamReplyIsValid(gameToBeSaved.status)) return
 
-			await DjangoBackend.post('/games/', gameToBeSaved)
+			console.log(gameToBeSaved.data)
+			await DjangoBackend.post('/games/', gameToBeSaved.data)
+			setSteamCode("")
+			setCreatedPopupOpen(true)
 		}
-		
-
 	}
 
 	function checkIfSteamReplyIsValid(status: number): boolean {
@@ -147,7 +157,7 @@ function DeveloperGameAddPage() {
 
 			{option === "manual" &&
 				<>
-					<form onSubmit={(e) => addGame(e)} className="flex flex-col space-y-4 text-gray-300 text-lg m-auto w-max pl-10 border-l-2 font-mono font-bold mt-20 mb-20">
+					<form onSubmit={(e) => addGame(e)} id="create-game-form" className="flex flex-col space-y-4 text-gray-300 text-lg m-auto w-max pl-10 border-l-2 font-mono font-bold mt-20 mb-20">
 						<div className="flex flex-col space-y-2 text-gray-300 w-[50vw]">
 							<label>Name</label>
 							<input
