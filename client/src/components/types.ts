@@ -8,9 +8,9 @@ export enum Role {
 const systemRequirements = z
   .object({
     processor: z.string().optional(),
-    RAM: z.number().int().nonnegative("RAM should be positive.").optional(),
+    RAM: z.coerce.number().int().nonnegative("RAM should be positive.").optional(),
     graphics_card: z.string().optional(),
-    storage: z.number().int().nonnegative("Storage should be positive.").optional(),
+    storage: z.coerce.number().int().nonnegative("Storage should be positive.").optional(),
   })
 
 const genre = z

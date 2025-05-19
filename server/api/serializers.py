@@ -1,7 +1,17 @@
 from rest_framework import serializers
 
 from api.models import Genre, Game, User, Client, Developer, OperatingSystem, SystemRequirements, Cart
-    
+
+class SystemRequirementsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SystemRequirements
+        fields = (
+            'processor',
+            'RAM',
+            'graphics_card',
+            'storage',
+        )    
+
 class GameSerializer(serializers.ModelSerializer):
     genres = serializers.SlugRelatedField(
         read_only=True,
@@ -35,15 +45,6 @@ class GameSerializer(serializers.ModelSerializer):
             )
         return value
     
-class SystemRequirementsSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = SystemRequirements
-        fields = (
-            'processor',
-            'RAM',
-            'graphics_card',
-            'storage',
-        )
 
 class GameCreateSerializer(serializers.ModelSerializer):
     genres = serializers.PrimaryKeyRelatedField(
@@ -89,6 +90,31 @@ class GameCreateSerializer(serializers.ModelSerializer):
             game.save()
 
         return game
+    
+    def update(self, instance, validated_data):
+        genre_list = validated_data.pop('genres', None)
+        sys_req_data = validated_data.pop('system_requirements', None)
+
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+
+        if genre_list is not None:
+            instance.genres.set(genre_list)
+
+        if sys_req_data:
+            if instance.system_requirements:
+                for attr, value in sys_req_data.items():
+                    setattr(instance.system_requirements, attr, value)
+                instance.system_requirements.save()
+            else:
+                sys_req = SystemRequirements.objects.create(**sys_req_data)
+                instance.system_requirements = sys_req
+        else:
+            instance.system_requirements = None
+
+        instance.save()
+        return instance
+
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:

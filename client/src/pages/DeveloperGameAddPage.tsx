@@ -285,10 +285,6 @@ function DeveloperGameAddPage() {
 							</input>
 						</div>
 
-						{errors.steam_id && (
-							<p className="text-red-700">{`${errors.steam_id.message}`}</p>
-						)}
-
 						<button disabled={isSubmitting} className="bg-emerald-800/80 hover:bg-emerald-800/60 text-gray-300 mt-3 px-3 py-1 text-xl border cursor-pointer text-center w-max rounded-md disabled:bg-green-100 disabled:cursor-not-allowed" type="submit">Create</button>
 						{error &&
 							<p className="text-red-700">{error}</p>
