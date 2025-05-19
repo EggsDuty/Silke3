@@ -5,6 +5,8 @@ import DeveloperGameEditPage from "./pages/DeveloperGameEditPage";
 import DeveloperGameAddPage from "./pages/DeveloperGameAddPage";
 import GamePage from "./pages/GamePage";
 import CartViewPage from "./pages/CartViewPage";
+import OrderPage from "./pages/OrderPage";
+import OrderReviewPage from "./pages/OrderReviewPage";
 import NavBar from "./components/NavBar";
 import LoginPage from "./pages/LoginPage";
 import { AuthProvider } from "./components/api/AuthProvider";
@@ -31,6 +33,8 @@ function App() {
             <Route path='/login' element={<LoginPage />} />
             <Route path='/carts' element={<CartViewPage />} />
             <Route path='/games' element={<GamesPage />} />
+            <Route path='/checkout' element={<OrderPage />} />
+            <Route path='/checkoutReview/:id' element={<OrderReviewPage />} />
           </Routes>
         </AuthProvider>
       </BrowserRouter>
