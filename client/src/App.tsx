@@ -11,6 +11,7 @@ import { AuthProvider } from "./components/api/AuthProvider";
 import PrivateRoute from "./components/api/PrivateRoute";
 import { Role } from "./components/types";
 import GameRecommendationPage from "./pages/GameRecommendationPage";
+import RegisterPage from "./pages/RegisterPage";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
           <NavBar />
           <Routes>
             <Route index element={<PrivateRoute><HomePage /></PrivateRoute>} />
+            <Route path='/register' element={<RegisterPage />} />
             <Route path='/developer/games' element={<DeveloperGamesPage />} />
             <Route path='/developer/games/create' element={<DeveloperGameAddPage />} />
             <Route path='/developer/games/:id/edit' element={<DeveloperGameEditPage />} />

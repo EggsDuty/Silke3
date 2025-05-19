@@ -124,15 +124,3 @@ def logout(request):
     except Exception as e:
         print(e)
         return Response({'success':False})
-
-@api_view(['GET'])
-def is_authenticated(request):
-    user = request.user
-    #serializer = UserSerializer(user, many=False)
-    #return Response({**serializer.data, 'role': "developer" if request.user.is_developer() else "client"})
-    if user.is_developer():
-        developer = UserWithDeveloperSerializer(request.user, many=False)
-        return Response(developer.data)
-    elif user.is_client():
-        client = UserWithClientSerializer(request.user, many=False)
-        return Response(client.data)
