@@ -12,6 +12,8 @@ class SystemRequirementsSerializer(serializers.ModelSerializer):
             'storage',
         )    
 
+from api.models import Genre, Game, User, Client, Developer, OperatingSystem, SystemRequirements, Cart, Order, Wallet, WalletTransaction
+    
 class GameSerializer(serializers.ModelSerializer):
     genres = serializers.SlugRelatedField(
         read_only=True,
@@ -284,7 +286,16 @@ class CartSerializer(serializers.ModelSerializer):
         )
 
 class OrderSerializer(serializers.ModelSerializer):
-    pass
+    class Meta:
+        model = Order
+        fields = (
+            'address',
+            'post_code',
+            'phone_number',
+            'sumbitted_at',
+            'payed_for',
+            'finished',
+        )
 
 
 class SystemRequirementsSerializer(serializers.ModelSerializer):
@@ -297,4 +308,22 @@ class SystemRequirementsSerializer(serializers.ModelSerializer):
             'graphics_card',
             'storage',
             'disk_type'
+        )
+
+
+
+class WalletSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Wallet
+        fields = (
+            'sum',
+        )
+
+class WalletTransacionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = WalletTransaction
+        fields = (
+            'sum',
+            'date',
+            'action',  
         )
