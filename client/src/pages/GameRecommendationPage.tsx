@@ -1,17 +1,23 @@
 import { useEffect, useState } from "react";
-import { gameSchema, gameType } from "../components/types";
+import { gameSchema } from "../components/types";
 import { DjangoBackend } from "../components/api/axios";
 import { z } from "zod";
 import { useNavigate } from "react-router";
+import LoadingSpinner from "../components/LoadingSpinner";
+
+const recommendedGameSchema = gameSchema.extend({
+    genres: z.string().array(),
+});
+type recommendedGameType = z.infer<typeof recommendedGameSchema>;
 
 function GameRecommendationPage() {
     const navigate = useNavigate();
-    const [recommendedGames, setRecommendedGames] = useState<gameType[] | null>(null);
+    const [recommendedGames, setRecommendedGames] = useState<recommendedGameType[] | null>(null);
     const [shouldShowMore, setShouldShowMore] = useState(true);
 
     async function getInitialRecommendedGames() {
         const recommendedGamesResponse = await DjangoBackend.get('games/recommended/');
-        const newGames = z.array(gameSchema).parse(recommendedGamesResponse.data);
+        const newGames = z.array(recommendedGameSchema).parse(recommendedGamesResponse.data);
 
         setRecommendedGames(newGames);
     }
@@ -22,7 +28,7 @@ function GameRecommendationPage() {
         }
 
         const moreRecommendationResponse = await DjangoBackend.get('games/recommended/more/');
-        const newGames = z.array(gameSchema).parse(moreRecommendationResponse.data);
+        const newGames = z.array(recommendedGameSchema).parse(moreRecommendationResponse.data);
 
         if (newGames.length === 0) {
             setShouldShowMore(false);
@@ -31,7 +37,7 @@ function GameRecommendationPage() {
 
         const nextGames = [...recommendedGames!];
         for (const game of newGames) {
-            if (!nextGames.some(g => g.name === game.name)) {
+            if (!nextGames.some(g => g.id === game.id)) {
                 nextGames.push(game);
             }
         }
@@ -44,8 +50,8 @@ function GameRecommendationPage() {
         }
     }
 
-    function gameClicked(id: number) {
-        navigate(`/games/${id}/`);
+    function openGamePage(id: number) {
+        navigate(`/games/${id}`);
     }
 
     useEffect(() => {
@@ -54,27 +60,44 @@ function GameRecommendationPage() {
 
     if (recommendedGames === null) {
         return (
-            <h1>Loading...</h1>
+            <div className="ml-auto mt-20">
+                <LoadingSpinner />
+            </div>
         )
     }
 
     return (
-        <div className="grid grid-cols-3 gap-x-5 gap-y-5 p-10">
-            {recommendedGames.map((game) =>
-                <div key={game.id} className="bg-gray-500 border p-5 flex flex-col">
-                    <img src={game.image ? game.image : "/placeholder.png"} className="h-auto w-[20vw] block m-auto" />
-                    <div className="flex justify-around mt-1">
-                        <h2 className="text-xl text-purple-300 hover:underline cursor-pointer" onClick={() => gameClicked(game.id)}>{game.name}</h2>
-                        <h2 className="text-xl">{game.price}</h2>
+        <>
+            <h1 className="text-4xl text-gray-300 font-bold text-center mt-5">Recommended Games Page</h1>
+            <div className="w-max mx-auto mt-10">
+                <div className="flex flex-row justify-center">
+                    <p className="text-gray-300 text-xl font-bold py-1 my-3">Games</p>
+                </div>
+                <table className="border-collapse text-gray-300 text-lg m-auto font-mono min-w-[1100px]">
+                    <thead>
+                        <tr className="bg-black/40">
+                            <th className="border px-2 py-1 font-bold">Image</th>
+                            <th className="border px-2 py-1 font-bold">Name</th>
+                            <th className="border px-2 py-1 font-bold">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {recommendedGames.map((game) => (
+                            <tr key={game.id}>
+                                <td className="border py-1" style={{ maxWidth: "150px" }}><center><img src={game.image && game.image !== '' ? game.image : "/placeholder.png"}></img></center></td>
+                                <td onClick={() => openGamePage(game.id)} className="border px-2 py-1"><center><span className="text-purple-300 hover:text-purple-200 cursor-pointer">{game.name}</span></center></td>
+                                <td className="border px-2 py-1"><center>{game.price} €</center></td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+                {shouldShowMore &&
+                    <div className="bg-gray-500 m-auto w-[50%] mt-5 mb-16 border p-5 flex items-center justify-center hover:bg-gray-400 cursor-pointer" onClick={getMoreRecommendations}>
+                        <button className="text-xl cursor-pointer">More Games</button>
                     </div>
-                </div>
-            )}
-            {shouldShowMore &&
-                <div className="bg-gray-500 border p-5 flex items-center justify-center hover:bg-gray-400 cursor-pointer" onClick={getMoreRecommendations}>
-                    <button className="text-2xl cursor-pointer">More Games</button>
-                </div>
-            }
-        </div>
+                }
+            </div>
+        </>
     );
 }
 
