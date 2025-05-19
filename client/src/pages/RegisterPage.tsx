@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { DjangoBackend } from "../components/api/axios";
 import { useNavigate } from "react-router";
+import { countries } from "../components/countries";
 
 function RegisterPage() {
     const navigate = useNavigate();
@@ -113,13 +114,14 @@ function RegisterPage() {
 
                         <div className="flex flex-col space-y-2">
                             <label>Country</label>
-                            <input
+                            <select
                                 {...registerDeveloperField("country")}
-                                placeholder="Country"
                                 className="border p-1 bg-black/50 rounded-sm"
-                                type="text"
                             >
-                            </input>
+                                {countries.map((country) => (
+                                    <option value={country.code}>{country.name}</option>
+                                ))}
+                            </select>
                         </div>
                         {developerErrors.country && (
                             <p className="text-red-500">{`${developerErrors.country.message}`}</p>
@@ -312,13 +314,14 @@ function RegisterPage() {
 
                         <div className="flex flex-col space-y-2">
                             <label>Country</label>
-                            <input
+                            <select
                                 {...registerClientField("country")}
-                                placeholder="Country"
                                 className="border p-1 bg-black/50 rounded-sm"
-                                type="text"
                             >
-                            </input>
+                                {countries.map((country) => (
+                                    <option value={country.code}>{country.name}</option>
+                                ))}
+                            </select>
                         </div>
                         {clientErrors.country && (
                             <p className="text-red-500">{`${clientErrors.country.message}`}</p>
