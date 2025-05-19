@@ -6,7 +6,7 @@ from rest_framework import viewsets, status, generics
 from rest_framework.decorators import action, api_view, permission_classes
 from api.serializers import GameSerializer, GenreSerializer, OperatingSystemSerializer
 from api.serializers import GameSerializer, GenreSerializer, OperatingSystemSerializer, GameCreateSerializer, GameSerializerLimited, SystemRequirementsSerializer
-from api.models import Game, Genre, OperatingSystem, SystemRequirements, Client
+from api.models import Game, Genre, OperatingSystem, SystemRequirements, Client, ClientGame
 from api.boundaries import SteamService
 
 class GameViewSet(viewsets.ModelViewSet):
@@ -35,6 +35,17 @@ class GameViewSet(viewsets.ModelViewSet):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    def destroy(self, request, pk):
+        order_exists = ClientGame.objects.filter(game=pk).exists()
+        if order_exists:
+            return Response(
+                {"detail": "Game cannot be deleted as it has been purchased before."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        return super().destroy(request, pk)
+
     
 
 class GenreView(generics.ListAPIView):
