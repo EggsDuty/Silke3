@@ -59,7 +59,7 @@ class SteamService():
 
 	def get_steam_game_for_display(request, id):
 
-		url = "https://store.steampowered.com/api/appdetails?appids=" + str(id)
+		url = "https://store.steampowered.com/api/appdetails??cc=LT&appids=" + str(id)
 
 		with urllib.request.urlopen(url) as response:
 			game_json = response.read()
@@ -88,7 +88,6 @@ class SteamService():
 					name = genre
 				)
 			genre_ids.append(new_genre.id)
-
 		parsed_game_data = {
 			"name": game_data['name'],
 			"description": game_data['short_description'],
