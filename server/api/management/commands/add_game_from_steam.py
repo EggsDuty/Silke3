@@ -47,7 +47,8 @@ class Command(BaseCommand):
                     UserModel.objects.create_user(
                         username = cleaned_developer_name,
                         email = fake_email,
-                        password = "test"
+                        password = "test",
+                        role="developer"
                     )
                     developer = Developer.objects.create(
                         developer_name = developer_name,
