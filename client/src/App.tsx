@@ -12,6 +12,7 @@ import PrivateRoute from "./components/api/PrivateRoute";
 import { Role } from "./components/types";
 import GameRecommendationPage from "./pages/GameRecommendationPage";
 import RegisterPage from "./pages/RegisterPage";
+import GamesPage from "./pages/GamesPage";
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
             <Route path='/games/:id' element={<PrivateRoute requiredRole={Role.developer}><GamePage /></PrivateRoute>} />
             <Route path='/login' element={<LoginPage />} />
             <Route path='/carts' element={<CartViewPage />} />
+            <Route path='/games' element={<GamesPage />} />
           </Routes>
         </AuthProvider>
       </BrowserRouter>

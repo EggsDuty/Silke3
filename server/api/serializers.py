@@ -32,6 +32,7 @@ class GameSerializer(serializers.ModelSerializer):
             'steam_id',
             'genres',
             'developer',
+            'image',
         )
 
     extra_kwargs = {
@@ -116,6 +117,15 @@ class GameCreateSerializer(serializers.ModelSerializer):
         return instance
 
 
+    
+class GameSerializerLimited(serializers.ModelSerializer):
+    class Meta:
+        model = Game
+        fields = ('id', 'name', 'image', 'price')
+        
+        extra_kwargs = {
+            'id': {'read_only': True},
+        }
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
@@ -261,6 +271,7 @@ class OperatingSystemSerializer(serializers.ModelSerializer):
         fields = (
             'id',
             'name',
+            'version',
         )
 
 class CartSerializer(serializers.ModelSerializer):
@@ -274,3 +285,16 @@ class CartSerializer(serializers.ModelSerializer):
 
 class OrderSerializer(serializers.ModelSerializer):
     pass
+
+
+class SystemRequirementsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SystemRequirements
+        fields = (
+            'id',
+            'processor',
+            'RAM',
+            'graphics_card',
+            'storage',
+            'disk_type'
+        )

@@ -56,4 +56,50 @@ class SteamService():
 		return parsed_game_data
 	
 	#def get_player_info(data):
+
+	def get_steam_game_for_display(request, id):
+
+		url = "https://store.steampowered.com/api/appdetails?appids=" + str(id)
+
+		with urllib.request.urlopen(url) as response:
+			game_json = response.read()
+
+		game_dict = json.loads(game_json)
+
+		success_status = game_dict[str(id)]['success']
+		if (success_status is False):
+			return game_dict[str(id)]
+		game_data = game_dict[str(id)]['data']
+		try:
+			possible_rating = Decimal(game_data['metacritic']['score'])
+		except:	
+			possible_rating = random.randint(50,100)
+
+		genre_ids = []
+		genres = game_data['genres']
+		for genre in genres:
+			genre = genre['description']
+
+			new_genre = None
+			if Genre.objects.filter(name=genre).exists():
+				new_genre = Genre.objects.get(name=genre)
+			else:
+				new_genre = Genre.objects.create(
+					name = genre
+				)
+			genre_ids.append(new_genre.id)
+
+		parsed_game_data = {
+			"name": game_data['name'],
+			"description": game_data['short_description'],
+			"rating": possible_rating,
+			"release_date": dateutil.parser.parse(game_data['release_date']['date']).strftime("%Y-%m-%d"),
+			"price": Decimal(game_data['price_overview']['initial']) / 100,
+			"genres": genre_ids,
+			"requirements": game_data['pc_requirements']['minimum'],
+			"image": game_data['header_image'],
+			"success": game_dict[str(id)]['success']
+		}
+
+		return parsed_game_data
 	    

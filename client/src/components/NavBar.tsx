@@ -11,10 +11,14 @@ function NavBar() {
         }
     }
 
+    function openGamesPage() {
+        navigate('/games');
+    }
+
     return (
         <div className="h-15 bg-gray-600/60 flex flex-row space-x-5 items-center">
             <div className="h-8 ml-52">
-                <button className="text-gray-300 px-10 py-1 text-xl border-r cursor-pointer hover:underline border-l">Games</button>
+                <button className="text-gray-300 px-10 py-1 text-xl border-r cursor-pointer hover:underline border-l" onClick={openGamesPage}>Games</button>
                 <button className="text-gray-300 px-10 py-1 text-xl border-r cursor-pointer hover:underline">My Games</button>
                 <button className="text-gray-300 px-10 py-1 text-xl border-r cursor-pointer hover:underline">Cart</button>
                 <button className="text-gray-300 px-10 py-1 text-xl border-r cursor-pointer hover:underline">Account</button>

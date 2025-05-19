@@ -1,6 +1,8 @@
+from silke3 import settings
 from rest_framework.routers import DefaultRouter
 from django.urls import path
 from api import views
+from django.conf.urls.static import static
 
 router = DefaultRouter()
 
@@ -25,4 +27,5 @@ urlpatterns = [
 # Viewset routes
 router.register('games', views.GameController.GameViewSet)
 router.register('carts', views.CartController.CartViewSet)
+router.register('displayGames', views.GameController.DisplayGameViewSet, basename="displayGames")
 urlpatterns += router.urls

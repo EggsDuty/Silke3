@@ -5,15 +5,16 @@ export enum Role {
   client = 1,
 }
 
-const systemRequirements = z
+export const systemRequirements = z
   .object({
-    processor: z.string().optional(),
-    RAM: z.coerce.number().int().nonnegative("RAM should be positive.").optional(),
-    graphics_card: z.string().optional(),
-    storage: z.coerce.number().int().nonnegative("Storage should be positive.").optional(),
+    processor: z.string().nullish(),
+    RAM: z.coerce.number().int().nonnegative("RAM should be positive.").nullish(),
+    graphics_card: z.string().nullish(),
+    storage: z.coerce.number().int().nonnegative("Storage should be positive.").nullish(),
+    disk_type: z.string().nullish()
   })
 
-const genre = z
+export const genre = z
   .object({
     id: z.number().int(),
     name: z.string().optional(),
@@ -26,7 +27,7 @@ export const gameSchema = z
     description: z.string().optional(),
     release_date: z.string().date(),
     price: z.coerce.number().nonnegative("Price should be positive."),
-    image: z.any().optional(),
+    image: z.string().optional(),
     client_visibility: z.boolean(),
     steam_id: z.number().int().nonnegative().nullish(),
     genres: z.array(genre).optional(),
@@ -36,6 +37,17 @@ export const gameSchema = z
 
 export type gameType = z.infer<typeof gameSchema>;
 export const gamesSchema = z.array(gameSchema);
+
+export const gameListItemSchema = z
+  .object({
+    id: z.number().int(),
+    name: z.string(),
+    image: z.any().nullable(),
+    price: z.string(),
+  });
+
+  export const gameListSchema = z.array(gameListItemSchema);
+  export type gameListItemType = z.infer<typeof gameListItemSchema>;
 
 export const clientSchema = z
   .object({
@@ -99,3 +111,33 @@ export const registerClientSchema = z
   })
 
 export type registerClientType = z.infer<typeof registerClientSchema>;
+
+
+export type genreType = z.infer<typeof genre>;
+export const genresSchema = z.array(genre);
+
+export const operatingSystemSchema = z
+  .object({
+    name: z.string(),
+    version: z.string()
+  })
+
+export type operatingSystemType = z.infer<typeof operatingSystemSchema>;
+export const operatingSystemsSchema = z.array(operatingSystemSchema);
+
+
+export type systemRequirementsType = z.infer<typeof systemRequirements>;
+
+export const steamGameSchema = z
+  .object({
+    description: z.string(),
+    genres: z.array(z.number()),
+    image: z.string(),
+    name: z.string(),
+    price: z.number(),
+    rating: z.number(),
+    release_date: z.string().date(),
+    requirements: z.string()
+  }) 
+
+export type steamGameType = z.infer<typeof steamGameSchema>;
