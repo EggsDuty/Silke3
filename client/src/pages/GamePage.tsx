@@ -116,10 +116,13 @@ function GamePage() {
                                 <p><b>Genres: </b>{genres && (`${genres[0].name}`)}{genres?.map((genre, idx) => idx!==0 && (`, ${genre.name}`))}</p>
                             
                         </div>
-                        {showAddToCart && <div className="flex flex-row items-center space-x-3 border-2 ml-auto mr-3 rounded-md px-5 py-2 h-15 cursor-pointer hover:text-white" onClick = {addGameToCart}>
+                        {showAddToCart ? <div className="flex flex-row items-center space-x-3 border-2 ml-auto mr-3 rounded-md px-5 py-2 h-15 cursor-pointer hover:text-white" onClick = {addGameToCart}>
                             <p className="">Add to Cart</p>
                             <ShoppingCartIcon className="h-10" />
-                        </div>}
+                        </div>
+                        :
+                        <button onClick={startPlayerRecommendationProcess} className="border-2 rounded-md py-1 px-2 cursor-pointer hover:text-white">Recommend player</button>
+                        }
                         {message && (
                             <p className="text-green-500">{`${message}`}</p>
                         )}
