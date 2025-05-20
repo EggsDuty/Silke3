@@ -69,7 +69,7 @@ function GameRecommendationPage() {
     return (
         <>
             <h1 className="text-4xl text-gray-300 font-bold text-center mt-5">Recommended Games Page</h1>
-            <div className="w-max mx-auto mt-10">
+            <div className="w-max mx-auto mt-10 mb-16">
                 <div className="flex flex-row justify-center">
                     <p className="text-gray-300 text-xl font-bold py-1 my-3">Games</p>
                 </div>

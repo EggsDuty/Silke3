@@ -1,15 +1,8 @@
-import { useNavigate } from "react-router";
 import { useAuth } from "../components/api/AuthProvider";
 import { useEffect } from "react";
 
 function HomePage() {
-    const navigate = useNavigate();
-
     const { user, loading } = useAuth();
-
-    function openDeveloperGames(id: number) {
-        navigate(`/developers/${id}/games`);
-    }
 
     useEffect(() => {
         if (!loading) {
@@ -18,14 +11,9 @@ function HomePage() {
     }, [loading]);
 
     return (
-        <>
-            <h1>HomePage</h1>
-            <a onClick={() => openDeveloperGames(1)} className="text-blue-700 cursor-pointer hover:underline">Gearbox Software</a>
-            <a onClick={() => openDeveloperGames(2)} className="text-blue-700 cursor-pointer hover:underline">Team Cherry</a>
-            <a onClick={() => openDeveloperGames(3)} className="text-blue-700 cursor-pointer hover:underline">Hopoo Games</a>
-            <a onClick={() => openDeveloperGames(4)} className="text-blue-700 cursor-pointer hover:underline">Iron Gate</a>
-            <a onClick={() => openDeveloperGames(5)} className="text-blue-700 cursor-pointer hover:underline">Re-Logic</a>
-        </>
+        <div className="p-10 rounded-lg bg-gray-500 mt-15 w-max m-auto">
+            <h1 className="text-6xl text-purple-800 font-[Verdana]">Welcome to the silkė store</h1>
+        </div>
     );
 }
 
