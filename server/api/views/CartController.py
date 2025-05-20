@@ -3,9 +3,11 @@ from rest_framework import viewsets, status
 from rest_framework.response import Response 
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
+from decimal import Decimal
 
 from api.serializers import CartSerializer, OrderSerializer, GameSerializerLimited
-from api.models import Cart, User, Client, Game, Order
+from api.models import Cart, User, Client, Game, Order, WalletTransaction
+from api.models.WalletTransaction import Operation
 
 class CartViewSet(viewsets.ModelViewSet):
     queryset = Cart.objects.all()
@@ -110,3 +112,38 @@ def retrieve_order_data(request, id):
     serialized_order = OrderSerializer(order)
     serialized_games = GameSerializerLimited(order.games.all(), many = True)
     return Response({"order": serialized_order.data, "games": serialized_games.data, "sum": sum}, status=status.HTTP_200_OK)
+
+@api_view(["POST"])
+def check_if_enough_money(request):
+    orderid = request.data["orderid"]
+    print(f"orderid",orderid)
+    sum = request.data["sum"]
+    sum = Decimal(sum)
+    wallet = request.user.wallet
+    order = Order.objects.get(id=orderid)
+
+    print(f"Sum", request.data["sum"])
+    print(f"Wallet before:", wallet.sum)
+
+    if (sum > wallet.sum):
+        order.finished = True;
+        order.save()
+        return Response({"valid": False, "message": "Insufficient funds." })
+    else:
+        order.payed_for = True;
+        order.finished = True;
+        order.save()
+        wallet.sum = wallet.sum - sum
+        wallet.save()
+        print(f"Wallet after:", wallet.sum)
+        wallet_transaction = WalletTransaction.objects.create(
+            sum = sum,
+            action = Operation.PAYMENT,
+            wallet = wallet
+        )
+        wallet_transaction.save()
+        cart = request.user.client.client
+        cart.games.clear()
+        cart.save()
+
+    return Response({"valid": True, "message": "Payed for order successfully."}, status=status.HTTP_200_OK)

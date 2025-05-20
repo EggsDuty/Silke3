@@ -24,7 +24,8 @@ urlpatterns = [
     path('operatingSystems/', views.GameController.OperatingSystemsView.as_view()),
     path('checkout/fieldValidation/', views.CartController.check_if_mandatory_fields_are_filled),
     path('checkout/inputLengthValidation/', views.CartController.check_if_input_length_valid),
-    path('checkout/retrieveOrderData/<int:id>', views.CartController.retrieve_order_data)
+    path('checkout/retrieveOrderData/<int:id>', views.CartController.retrieve_order_data),
+    path('checkout/buyAttempt/', views.CartController.check_if_enough_money)
 ]
 
 

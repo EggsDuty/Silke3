@@ -3,14 +3,18 @@ import { userSchema, userType } from "../components/types";
 import { useEffect, useState } from "react";
 import { useAuth } from "../components/api/AuthProvider";
 import { gameListItemType, gameListSchema } from "../components/types";
+import { useNavigate } from "react-router";
 
 import { DjangoBackend } from "../components/api/axios";
 import { useParams } from "react-router";
 
 function OrderReviewPage() {
+    const navigate = useNavigate();
     const [order, setOrder]=useState("");
     const [sum, setSum]=useState("");
     const [games, setGames] = useState<gameListItemType[]>([]);
+    const [transactionError, setTransactionError] = useState("");
+    const [valid, setValid] = useState(true)
 
     let {id} = useParams();
 
@@ -29,21 +33,26 @@ function OrderReviewPage() {
     },[]);
 
     async function handleConfirmOrder() {
-      /*  await DjangoBackend.post('/carts/', {sum: sum})
-        let id;
-        if (orderid) {
-            id = orderid.data.orderid;
+        console.log('sum', sum )
+        const status = await DjangoBackend.post(`/checkout/buyAttempt/`, {orderid: id, sum: sum})
+        console.log('status', status);
+        if (status.data.valid) {
+            navigate(`/carts`);
+        } else {
+            setValid(status.data.valid);
+            setTransactionError(status.data.message);
         }
-        setAddress("");
-        setPostCode("");
-        setPhoneNumber("");
-        navigate(`/checkoutReview/${id}`);*/
     }
 
     return (
         <>
             <h1 className="text-4xl text-gray-300 font-bold text-center mt-5">Order Review Page</h1>
             <div className="w-max ml-40 mt-10">
+            { !valid ?  (
+                <div className="font-bold border-3 border-red-700 text-red-700 bg-red-200 rounded-md px-4 py-1 my-3">
+                    <p className="align-middle inline-block font-mono text-lg">{transactionError}</p>
+                </div>)
+            : (<></>)}
             <table className="border-collapse text-gray-300 text-lg m-auto font-mono min-w-[1000px]">
             <tbody>
                 <tr>
@@ -102,7 +111,7 @@ function OrderReviewPage() {
                 </tr>
                 </tbody>
             </table>
-            <button className="bg-emerald-800/80 hover:bg-emerald-800/60 text-gray-300 mt-3 px-3 py-1 text-xl border cursor-pointer text-center w-max rounded-md disabled:bg-green-100 disabled:cursor-not-allowed" type="button" onClick = {handleConfirmOrder}>Proceed with order</button>
+            <button className="bg-emerald-800/80 hover:bg-emerald-800/60 text-gray-300 mt-3 px-3 py-1 text-xl border cursor-pointer text-center w-max rounded-md disabled:bg-green-100 disabled:cursor-not-allowed" type="button" onClick = {handleConfirmOrder}>Pay for the order</button>
             </div>
         </>
     );
