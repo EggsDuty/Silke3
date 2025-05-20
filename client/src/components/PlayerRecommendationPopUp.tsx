@@ -30,10 +30,13 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 	const [clientSteamCode, setClientSteamCode] = useState<string | null>(null)
 	const [clientSteamCountry, setClientSteamCountry] = useState<string | null>(null)
 	const [clientMainCountry, setClientMainCountry] = useState<string>("")
-	const [clientSteamOwnedGames, setClientSteamOwnedGames] = useState<SteamGame[] | null>(null)
 	const [correspondingClientSteamOwnedGame, setCorrespondingClientSteamOwnedGame] = useState<SteamGame | null>(null)
 	const [onlinePlayers, setOnlinePlayers] = useState<Player[] | null>(null)
 	const [recommendedPlayers, setRecommendedPlayers] = useState<Player[]>([])
+
+	useEffect(() => {
+		handleClientInfo()
+	}, []);
 
 	async function handleClientInfo(){
 		const playtimeHoursResponse = await DjangoBackend.get(`client/playtime/${gameID}/`)
@@ -55,9 +58,17 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 		}
 	}
 
-	useEffect(() => {
-		handleClientInfo()
-	}, []);
+	async function getSteamInfo(steamCode: string) {
+		const clientSteamInfoResponse = await DjangoBackend.get(`steam/user/${steamCode}/`)
+		const clientSteamCountryVariable = clientSteamInfoResponse.data["country"]
+		const clientSteamOwnedGamesVariable: SteamGame[] = clientSteamInfoResponse.data["owned_games"]
+		setClientSteamCountry(clientSteamCountryVariable)
+		console.log("Steam country:",clientSteamCountryVariable,"Steam owned games:",clientSteamOwnedGamesVariable)
+
+		if (!checkIfOwnedGamesExist(clientSteamOwnedGamesVariable)) setPopUpPage(1)
+		else if (checkIfOwnedGamesContainCurrentGame(clientSteamOwnedGamesVariable)) setPopUpPage(2)
+		else setPopUpPage(4)
+	}
 
 	function checkIfOwnedGamesExist(ownedGames: SteamGame[]): boolean {
 		if (!ownedGames || ownedGames.length === 0) return false
@@ -93,19 +104,6 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 		setPopUpPage(3)
 	}
 
-	async function getSteamInfo(steamCode: string) {
-		const clientSteamInfoResponse = await DjangoBackend.get(`steam/user/${steamCode}/`)
-		const clientSteamCountryVariable = clientSteamInfoResponse.data["country"]
-		const clientSteamOwnedGamesVariable: SteamGame[] = clientSteamInfoResponse.data["owned_games"]
-		setClientSteamCountry(clientSteamCountryVariable)
-		setClientSteamOwnedGames(clientSteamOwnedGamesVariable)
-		console.log("Steam country:",clientSteamCountryVariable,"Steam owned games:",clientSteamOwnedGamesVariable)
-
-		if (!checkIfOwnedGamesExist(clientSteamOwnedGamesVariable)) setPopUpPage(1)
-		else if (checkIfOwnedGamesContainCurrentGame(clientSteamOwnedGamesVariable)) setPopUpPage(2)
-		else setPopUpPage(4)
-	}
-
 	function continuePlayerRecommendationProcess(nr: number) {
 		setPopUpPage(nr)
 	}
@@ -118,17 +116,18 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 	}
 
 	function reduceHoursBasedOnHiatusTime(percent: number){
-		reduceHoursPercent(percent)
-		checkGameOnlinePlayers()
+		const newHours = reduceHoursPercent(percent)
+		checkGameOnlinePlayers(newHours)
 	}
 
 	function reduceHoursPercent(percent: number) {
 		const newHours = playtimeHours - Math.round(playtimeHours * percent / 100)
 		setPlaytimeHours(newHours)
 		console.log("Hours succesfully reduced:",newHours)
+		return newHours
 	}
 
-	async function checkGameOnlinePlayers() {
+	async function checkGameOnlinePlayers(newHours?: number) {
 		const onlinePlayersInfoResponse = await DjangoBackend.get(`game/${gameID}/online/`)
 		const onlinePlayersInfo: Player[] = onlinePlayersInfoResponse.data
 		setOnlinePlayers(onlinePlayersInfo)
@@ -141,7 +140,7 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 			if (!clientCountry) clientCountry = checkSteamCountry()
 			setClientMainCountry(clientCountry)
 			
-			findPlayerRecommendation(onlinePlayersInfo, clientCountry)
+			findPlayerRecommendation(onlinePlayersInfo, clientCountry, newHours)
 		}
 		
 	}
@@ -151,33 +150,40 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 		return ""
 	}
 
-	function findPlayerRecommendation(players: Player[], country: string) {
+	function findPlayerRecommendation(players: Player[], country: string, newHours?: number) {
 		const recommendedPlayers: Player[] = []
+		let hours
+		if (newHours) hours = newHours
+		else hours = playtimeHours
 		let playerCountryIndex = 0
 		let playerPlaytimeIndex = 0
 		while (recommendedPlayers.length < 3) {
 			if(country) {
 				if (playerCountryIndex < players.length){
-					if (ifRecommendedPlayerWithClientCountry(players[playerCountryIndex], country)) 
-						recommendedPlayers.push(players[playerCountryIndex])
+					if (ifRecommendedPlayerWithClientCountry(players[playerCountryIndex], country)) {
+						if (!recommendedPlayers.includes(players[playerCountryIndex]))
+							recommendedPlayers.push(players[playerCountryIndex])
+					}
 					playerCountryIndex += 1
 				}
 				else if (playerPlaytimeIndex < players.length) {
-					handlePlayerAndClientPlayTimeDifference(players[playerPlaytimeIndex], recommendedPlayers)
+					handlePlayerAndClientPlayTimeDifference(players[playerPlaytimeIndex], recommendedPlayers, hours)
 					playerPlaytimeIndex += 1
 				}
 				else {
 					setPopUpPage(9)
+					console.log("Recommended players", recommendedPlayers)
 					return
 				}
 			}
 			else {
 				if (playerPlaytimeIndex < players.length) {
-					handlePlayerAndClientPlayTimeDifference(players[playerPlaytimeIndex], recommendedPlayers)
+					handlePlayerAndClientPlayTimeDifference(players[playerPlaytimeIndex], recommendedPlayers, hours)
 					playerPlaytimeIndex += 1
 				}
 				else {
 					setPopUpPage(9)
+					console.log("Recommended players", recommendedPlayers)
 					return
 				}
 			}
@@ -185,9 +191,9 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 
 		for (const recommendedPlayer of recommendedPlayers) {
 			if (recommendedPlayer["playtime_difference"] === undefined) 
-				recommendedPlayer["playtime_difference"] = calculateTimeDifference(recommendedPlayer["playtime"])
+				recommendedPlayer["playtime_difference"] = calculateTimeDifference(recommendedPlayer["playtime"], hours)
 		}
-
+		console.log("Recommended players", recommendedPlayers)
 		sortRecommendedPlayersAscendingByPlayTimeDifference(recommendedPlayers)
 		setRecommendedPlayers(recommendedPlayers)
 		continuePlayerRecommendationProcess(10)
@@ -198,34 +204,36 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 		return false
 	}
 
-	function handlePlayerAndClientPlayTimeDifference(player: Player, recommendedPlayers: Player[]) {
-		const valid_playtime_difference = calculatePlayerAndClientPlayTimeDifference(player)
-		if (valid_playtime_difference) {
-			player["playtime_difference"] = valid_playtime_difference
-			recommendedPlayers.push(player)
+	function handlePlayerAndClientPlayTimeDifference(player: Player, recommendedPlayers: Player[], hours: number) {
+		const valid_playtime_difference = calculatePlayerAndClientPlayTimeDifference(player, hours)
+		if (valid_playtime_difference !== undefined) {
+			if (!recommendedPlayers.includes(player)) {
+				player["playtime_difference"] = valid_playtime_difference
+				recommendedPlayers.push(player)
+			}
 		}
 	}
 
-	function calculatePlayerAndClientPlayTimeDifference(player: Player) {
+	function calculatePlayerAndClientPlayTimeDifference(player: Player, hours: number) {
 		const playerPlaytime = player["playtime"]
-		if (playtimeHours <= 100) {
-			return calculateTimeDifference(playerPlaytime, 10)
+		if (hours <= 100) {
+			return calculateTimeDifference(playerPlaytime, hours, 10)
 		}
-		else if (playtimeHours > 100 && playtimeHours < 200) {
-			return calculateTimeDifference(playerPlaytime, 20)
+		else if (hours > 100 && hours < 200) {
+			return calculateTimeDifference(playerPlaytime, hours, 20)
 		}
 		else {
-			return calculateTimeDifference(playerPlaytime, 10, true)
+			return calculateTimeDifference(playerPlaytime, hours, 10, true)
 		}
 	}
 
-	function calculateTimeDifference(playerPlaytime: number, setDifference?: number, percentageCalculation?: boolean) {
-		const playtime_difference = Math.abs(playerPlaytime-playtimeHours)
+	function calculateTimeDifference(playerPlaytime: number, hours: number, setDifference?: number, percentageCalculation?: boolean) {
+		const playtime_difference = Math.abs(playerPlaytime-hours)
 		if (!percentageCalculation && setDifference) {
 			if (playtime_difference <= setDifference) return playtime_difference
 		}
 		else if (setDifference) {
-			if (playtime_difference <= (playtimeHours * setDifference / 100)) return playtime_difference
+			if (playtime_difference <= (hours * setDifference / 100)) return playtime_difference
 		}
 		else {
 			return playtime_difference
@@ -251,6 +259,10 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 		}
 		setOnlinePlayers(fixedOnlinePlayers)
 		findPlayerRecommendation(fixedOnlinePlayers, clientMainCountry)
+	}
+
+	function setClientWantsRecommendationsFalse() {
+		popUpOpenSetter(false)
 	}
 
 	return (
@@ -298,7 +310,7 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 					{popUpPage === 6 &&
 						<DialogPanel className="w-lg space-y-4 border-2 bg-gray-400 p-12 flex items-center flex-col rounded-lg">
 							<DialogTitle className="font-bold">Please fill in extra hours if you have played this game using other platforms</DialogTitle>
-							<input onChange={(e) => setExtraPlaytimeHours(Number(e.target.value))} value={extraPlaytimeHours || ""} className="border p-1 bg-black/50 rounded-sm" type="number" step="1"></input>
+							<input onChange={(e) => setExtraPlaytimeHours(Number(e.target.value))} value={extraPlaytimeHours || ""} className="border p-1 bg-black/50 rounded-sm" type="number" step="1" min="0"></input>
 							<div className="flex flex-row space-x-8">
 								<button data-autofocus onClick={() => addWrittenHours(extraPlaytimeHours!)} className={`px-3 py-1 border rounded-md mt-4 ${!extraPlaytimeHours ? "bg-gray-600 cursor-not-allowed disabled" : "bg-gray-500 cursor-pointer hover:bg-gray-600"}`} disabled={!extraPlaytimeHours}>Add hours</button>
 								<button data-autofocus onClick={() => continuePlayerRecommendationProcess(7)} className="px-3 py-1 border bg-gray-500 rounded-md cursor-pointer mt-4 hover:bg-gray-600">Skip</button>
@@ -334,12 +346,29 @@ function PlayerRecommendationPopUp({gameID, gameName, gameSteamID, popUpOpenSett
 					{popUpPage === 10 &&
 						<DialogPanel className="w-lg space-y-4 border-2 bg-gray-400 p-12 flex items-center flex-col rounded-lg">
 							<DialogTitle className="font-bold">Your player recommendations:</DialogTitle>
-							{recommendedPlayers.map((_recommendedPlayer) =>
-								<p>user: {_recommendedPlayer.name}, id: {_recommendedPlayer.id}, playtime: {_recommendedPlayer.id}, country: {_recommendedPlayer.country}</p>
-							)}
+							<table className="table-auto w-full text-left border-collapse ml-6">
+								<thead>
+									<tr>
+										<th className="px-2">ID</th>
+										<th className="px-2">Username</th>
+										<th className="px-2">Country</th>
+										<th className="px-2">Playtime</th>
+									</tr>
+								</thead>
+								<tbody>
+									{recommendedPlayers.map((_recommendedPlayer) =>
+										<tr key={_recommendedPlayer.id}>
+											<td className="px-2">{_recommendedPlayer.id}</td>
+											<td className="px-2">{_recommendedPlayer.name}</td>
+											<td className="px-2">{_recommendedPlayer.country ? _recommendedPlayer.country : "-"}</td>
+											<td className="px-2">{_recommendedPlayer.playtime}h</td>
+										</tr>
+									)}
+								</tbody>
+							</table>
 							<div className="flex flex-row space-x-8">
 								<button data-autofocus onClick={() => deleteAlreadyShownRecommendedPlayers()} className="px-3 py-1 border bg-gray-500 rounded-md cursor-pointer mt-4 hover:bg-gray-600">More</button>
-								<button data-autofocus onClick={() => popUpOpenSetter(false)} className="px-3 py-1 border bg-gray-500 rounded-md cursor-pointer mt-4 hover:bg-gray-600">Close</button>
+								<button data-autofocus onClick={() => setClientWantsRecommendationsFalse()} className="px-3 py-1 border bg-gray-500 rounded-md cursor-pointer mt-4 hover:bg-gray-600">Close</button>
 							</div>
 						</DialogPanel>
 					}
