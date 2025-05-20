@@ -15,5 +15,7 @@ def get_steam_game(request, id):
 	else:
 		return Response(serializer.errors)
 
-
-	
+@api_view(["GET"])
+def get_player_info(request, code):
+	user_info = SteamService.get_player_info(request, code)
+	return Response(user_info)

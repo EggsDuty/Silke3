@@ -5,3 +5,5 @@ from . import ProfileController
 from . import GameRecommendationController
 from . import SteamController
 from . import CartController
+from . import PlayerController
+from . import WalletController

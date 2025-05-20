@@ -29,7 +29,6 @@ class GameViewSet(viewsets.ModelViewSet):
         if 'genre_ids' in request.data:
             request.data['genres'] = request.data['genre_ids']
         request.data['developer'] = request.user.id
-        print(request.data)
         serializer = self.get_serializer(instance, data=request.data)
         if serializer.is_valid():
             serializer.save()
@@ -119,11 +118,13 @@ class DisplayGameViewSet(viewsets.ModelViewSet):
 @api_view(["GET"])
 def is_game_owned(request, game_id):
     client = Client.objects.filter(user=request.user).first()
+    is_owned = False
     if (client is not None):
         game = Game.objects.filter(id=game_id, client=client).first()
         if (game is not None):
-            return Response({'is_owned': True})
+            is_owned = True
         else:
-            return Response({'is_owned': False})
+            is_owned = False
     else:
-        return Response({'is_owned': True})
+        is_owned = True
+    return Response({'is_owned': is_owned})

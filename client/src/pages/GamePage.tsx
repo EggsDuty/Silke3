@@ -3,6 +3,8 @@ import { useParams } from "react-router";
 import { useEffect, useState } from "react";
 import { ShoppingCartIcon } from "@heroicons/react/24/outline";
 import { DjangoBackend } from "../components/api/axios";
+import { set } from "zod";
+import PlayerRecommendationPopUp from "../components/PlayerRecommendationPopUp";
 
 function GamePage() {
     const { id } = useParams();
@@ -16,6 +18,9 @@ function GamePage() {
     const [image, setImage] = useState<string>("");
     const [success, setSuccess] = useState(true);
     const [showAddToCart, setShowAddToCart] = useState(false);
+    const [message, setMessage] = useState("");
+
+    const [isPlayerRecommendationPopUp, setIsPlayerRecommendationPopUp] = useState<boolean>(false);
 
     async function retrieveGameInfo() {
         await DjangoBackend.get(`/displayGames/${id}/`).then((res)=>{
@@ -82,6 +87,18 @@ function GamePage() {
         return;
     }
 
+    async function addGameToCart() {
+        const response = await DjangoBackend.post(`/games/addToCart`, {gameid: id})
+        console.log('ka gov', response)
+        if (response.data.valid) {
+            setMessage(response.data.message);
+        }
+    }
+
+    function startPlayerRecommendationProcess() {
+        setIsPlayerRecommendationPopUp(true)
+    }
+
     return (
         <div className="text-gray-300 px-30">
             {success?
@@ -99,11 +116,16 @@ function GamePage() {
                                 <p><b>Genres: </b>{genres && (`${genres[0].name}`)}{genres?.map((genre, idx) => idx!==0 && (`, ${genre.name}`))}</p>
                             
                         </div>
-                        {showAddToCart && <div className="flex flex-row items-center space-x-3 border-2 ml-auto mr-3 rounded-md px-5 py-2 h-15 cursor-pointer hover:text-white">
+                        {showAddToCart ? <div className="flex flex-row items-center space-x-3 border-2 ml-auto mr-3 rounded-md px-5 py-2 h-15 cursor-pointer hover:text-white" onClick = {addGameToCart}>
                             <p className="">Add to Cart</p>
                             <ShoppingCartIcon className="h-10" />
-                        </div>}
-
+                        </div>
+                        :
+                        <button onClick={startPlayerRecommendationProcess} className="border-2 rounded-md py-1 px-2 cursor-pointer hover:text-white">Recommend player</button>
+                        }
+                        {message && (
+                            <p className="text-green-500">{`${message}`}</p>
+                        )}
                     </div>
                     <hr className="mb-3 mt-5 w-[60vw] m-auto" />
                     <div className="mt-20 flex flex-row justify-between mx-auto w-[50vw]">
@@ -134,6 +156,8 @@ function GamePage() {
                 </div>
             )
             }
+
+            {isPlayerRecommendationPopUp && id && <PlayerRecommendationPopUp gameID={id} gameName={gameInfo!.name} gameSteamID={gameInfo?.steam_id} popUpOpenSetter={setIsPlayerRecommendationPopUp} />}
             
         </div>
     );

@@ -3,6 +3,7 @@ import urllib.request, json
 import dateutil.parser
 from decimal import Decimal
 from random import sample
+import os
 
 from api.models import Genre, Game
 
@@ -10,7 +11,7 @@ class SteamService():
 	def get_steam_game(request, id):
 		developer = request.user.developer
 
-		url = "https://store.steampowered.com/api/appdetails?appids=" + str(id)
+		url = "https://store.steampowered.com/api/appdetails?cc=LT&appids=" + str(id)
 
 		with urllib.request.urlopen(url) as response:
 			game_json = response.read()
@@ -56,7 +57,45 @@ class SteamService():
 
 		return parsed_game_data
 	
-	#def get_player_info(data):
+	def get_player_info(data, code):
+		steam_key = os.environ.get('STEAM_API_KEY')
+		try:
+			url = f"http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key={steam_key}&cc=LT&steamids=" + str(code)
+
+			with urllib.request.urlopen(url) as response:
+				game_json = response.read()
+
+			game_dict = json.loads(game_json)
+
+			country = game_dict["response"]["players"][0]["loccountrycode"]
+
+		except:
+			country = None
+
+		
+		try:
+			url = f" http://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?key={steam_key}&include_appinfo=true&cc=LT&steamid={code}&format=json"
+
+			with urllib.request.urlopen(url) as response:
+				game_json = response.read()
+
+			game_dict = json.loads(game_json)
+
+			owned_games = []
+
+			for owned_game in game_dict["response"]["games"]:
+				game_obj = {
+					"steam_code": owned_game["appid"],
+					"name": owned_game["name"],
+					"playtime": owned_game["playtime_forever"]
+				}
+				owned_games.append(game_obj)
+
+		except:
+			owned_games = None
+
+		return {"country": country, "owned_games": owned_games}
+
 
 	def get_steam_game_for_display(request, id):
 
