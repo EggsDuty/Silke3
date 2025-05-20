@@ -27,7 +27,7 @@ export const gameSchema = z
     description: z.string().optional(),
     release_date: z.string().date(),
     price: z.coerce.number().nonnegative("Price should be positive."),
-    image: z.string().optional(),
+    image: z.string().nullish(),
     client_visibility: z.boolean(),
     steam_id: z.number().int().nonnegative().nullish(),
     genres: z.array(genre).optional(),

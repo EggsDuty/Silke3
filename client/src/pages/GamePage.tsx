@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { useEffect, useState } from "react";
 import { ShoppingCartIcon } from "@heroicons/react/24/outline";
 import { DjangoBackend } from "../components/api/axios";
+import PlayerRecommendationPopUp from "../components/PlayerRecommendationPopUp";
 
 function GamePage() {
     const { id } = useParams();
@@ -15,6 +16,8 @@ function GamePage() {
     const [steamGame, setSteamGame] = useState<steamGameType>();
     const [image, setImage] = useState<string>("");
     const [success, setSuccess] = useState(true);
+
+    const [isPlayerRecommendationPopUp, setIsPlayerRecommendationPopUp] = useState<boolean>(false);
 
     async function retrieveGameInfo() {
         await DjangoBackend.get(`/displayGames/${id}/`).then((res)=>{
@@ -75,6 +78,10 @@ function GamePage() {
         return;
     }
 
+    function startPlayerRecommendationProcess() {
+        setIsPlayerRecommendationPopUp(true)
+    }
+
     return (
         <div className="text-gray-300 px-30">
             {success?
@@ -92,9 +99,12 @@ function GamePage() {
                                 <p><b>Genres: </b>{genres && (`${genres[0].name}`)}{genres?.map((genre, idx) => idx!==0 && (`, ${genre.name}`))}</p>
                             
                         </div>
-                        <div className="flex flex-row items-center space-x-3 border-2 ml-auto mr-3 rounded-md px-5 py-2 h-15 cursor-pointer hover:text-white">
-                            <p className="">Add to Cart</p>
-                            <ShoppingCartIcon className="h-10" />
+                        <div className="flex flex-col space-y-3">
+                            <div className="flex flex-row items-center space-x-3 border-2 ml-auto mr-3 rounded-md px-3 py-2 h-15 cursor-pointer hover:text-white">
+                                <p className="">Add to Cart</p>
+                                <ShoppingCartIcon className="h-10" />
+                            </div>
+                            <button onClick={startPlayerRecommendationProcess} className="border-2 rounded-md py-1 px-2 cursor-pointer hover:text-white">Recommend player</button>
                         </div>
 
                     </div>
@@ -127,6 +137,8 @@ function GamePage() {
                 </div>
             )
             }
+
+            {isPlayerRecommendationPopUp && id && <PlayerRecommendationPopUp gameID={id} gameName={gameInfo!.name} gameSteamID={gameInfo?.steam_id} popUpOpenSetter={setIsPlayerRecommendationPopUp} />}
             
         </div>
     );
