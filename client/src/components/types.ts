@@ -46,8 +46,8 @@ export const gameListItemSchema = z
     price: z.string(),
   });
 
-  export const gameListSchema = z.array(gameListItemSchema);
-  export type gameListItemType = z.infer<typeof gameListItemSchema>;
+export const gameListSchema = z.array(gameListItemSchema);
+export type gameListItemType = z.infer<typeof gameListItemSchema>;
 
 export const clientSchema = z
   .object({
@@ -97,7 +97,7 @@ export type userLoginType = z.infer<typeof userLoginSchema>;
 export const registerDeveloperSchema = z
   .object({
     ...userSchema.omit({ id: true, created_at: true, developer: true, client: true }).shape,
-    password: z.string(),
+    password: z.string().min(1, "Password is required."),
     ...developerSchema.omit({ games: true }).shape,
   })
 
@@ -106,7 +106,7 @@ export type registerDeveloperType = z.infer<typeof registerDeveloperSchema>;
 export const registerClientSchema = z
   .object({
     ...userSchema.omit({ id: true, created_at: true, developer: true, client: true }).shape,
-    password: z.string(),
+    password: z.string().min(1, "Password is required."),
     ...clientSchema.shape,
   })
 
@@ -138,6 +138,6 @@ export const steamGameSchema = z
     rating: z.number(),
     release_date: z.string().date(),
     requirements: z.string()
-  }) 
+  })
 
 export type steamGameType = z.infer<typeof steamGameSchema>;
