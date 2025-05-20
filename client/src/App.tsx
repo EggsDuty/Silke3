@@ -15,6 +15,8 @@ import { Role } from "./components/types";
 import GameRecommendationPage from "./pages/GameRecommendationPage";
 import RegisterPage from "./pages/RegisterPage";
 import GamesPage from "./pages/GamesPage";
+import WalletAddPage from "./pages/WalletAddPage";
+import WalletPage from "./pages/WalletPage";
 
 function App() {
   return (
@@ -35,6 +37,8 @@ function App() {
             <Route path='/games' element={<GamesPage />} />
             <Route path='/checkout' element={<OrderPage />} />
             <Route path='/checkoutReview/:id' element={<OrderReviewPage />} />
+            <Route path='/wallet/add' element={<WalletAddPage />} />
+            <Route path='/wallet' element={<WalletPage />} />
           </Routes>
         </AuthProvider>
       </BrowserRouter>

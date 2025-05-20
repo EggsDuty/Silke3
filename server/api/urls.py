@@ -31,7 +31,12 @@ urlpatterns = [
     path('checkout/inputLengthValidation/', views.CartController.check_if_input_length_valid),
     path('checkout/retrieveOrderData/<int:id>', views.CartController.retrieve_order_data),
     path('checkout/buyAttempt/', views.CartController.check_if_enough_money),
-    path('games/addToCart', views.CartController.put)
+    path('games/addToCart', views.CartController.put),
+
+    path('wallet/create_checkout_session', views.WalletController.create_checkout_session),
+    path('wallet/verify_payment', views.WalletController.verify_payment),
+    path('wallet/validate_amount', views.WalletController.validate_amount),
+    path('wallet_sum', views.WalletController.get_wallet_sum),
 ]
 
 
