@@ -4,12 +4,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { isUserAuthenticated, login } from "../components/api/axios";
 import { useNavigate } from "react-router";
 import { useAuth } from "../components/api/AuthProvider";
+import { useState } from "react";
 
 function LoginPage() {
-    const navigate = useNavigate();
     const { setUser } = useAuth();
+    const navigate = useNavigate();
+    const [loginError, setLoginError] = useState(false);
 
-    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<userLoginType>({
+    const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<userLoginType>({
         mode: 'onChange',
         resolver: zodResolver(userLoginSchema)
     });
@@ -20,11 +22,13 @@ function LoginPage() {
         if (success) {
             const user = await isUserAuthenticated();
             if (setUser) {
+                setLoginError(false);
                 setUser(user);
             }
             navigate('/');
         } else {
-            console.log("Could not login.")
+            reset();
+            setLoginError(true);
         }
     }
 
@@ -45,7 +49,7 @@ function LoginPage() {
                 )}
             </div>
             <div className="flex flex-col space-y-2 text-gray-300 w-[50vw]">
-                <label>Name</label>
+                <label>Password</label>
                 <input
                     {...register("password")}
                     type="password"
@@ -57,6 +61,7 @@ function LoginPage() {
                     <p className="text-red-500">{`${errors.password.message}`}</p>
                 )}
             </div>
+            {loginError && <p className="text-red-500">Wrong e-mail or password.</p>}
             <button disabled={isSubmitting} className="bg-emerald-800/80 hover:bg-emerald-800/60 mt-3 px-3 py-1 text-xl border cursor-pointer text-center w-20 rounded-md disabled:bg-green-100 disabled:cursor-not-allowed" type="submit">Login</button>
         </form>
     );

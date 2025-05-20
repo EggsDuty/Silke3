@@ -3,10 +3,10 @@ from rest_framework.permissions import IsAuthenticated
 from api.permissions import IsCreatorOrReadOnly
 from rest_framework.response import Response
 from rest_framework import viewsets, status, generics
-
+from rest_framework.decorators import action, api_view, permission_classes
 from api.serializers import GameSerializer, GenreSerializer, OperatingSystemSerializer
 from api.serializers import GameSerializer, GenreSerializer, OperatingSystemSerializer, GameCreateSerializer, GameSerializerLimited, SystemRequirementsSerializer
-from api.models import Game, Genre, OperatingSystem, SystemRequirements
+from api.models import Game, Genre, OperatingSystem, SystemRequirements, Client, ClientGame
 from api.boundaries import SteamService
 
 class GameViewSet(viewsets.ModelViewSet):
@@ -34,6 +34,17 @@ class GameViewSet(viewsets.ModelViewSet):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    def destroy(self, request, pk):
+        order_exists = ClientGame.objects.filter(game=pk).exists()
+        if order_exists:
+            return Response(
+                {"detail": "Game cannot be deleted as it has been purchased before."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        return super().destroy(request, pk)
+
     
 
 class GenreView(generics.ListAPIView):
@@ -91,7 +102,7 @@ class DisplayGameViewSet(viewsets.ModelViewSet):
             serialized_game = GameSerializer(game)
             genres = Genre.objects.filter(games=game)
             serialized_genres = GenreSerializer(genres, many=True)
-            system_requirements = SystemRequirements.objects.get(game=game)
+            system_requirements = SystemRequirements.objects.filter(game=game).first()
             serialized_requirements = SystemRequirementsSerializer(system_requirements)
             operating_system = OperatingSystem.objects.filter(systemrequirements=system_requirements)
             serialized_os = OperatingSystemSerializer(operating_system, many=True)
@@ -103,3 +114,15 @@ class DisplayGameViewSet(viewsets.ModelViewSet):
                              'developer': game.developer.developer_name}, 
                              status=status.HTTP_200_OK)
         return Response(status=status.HTTP_400_BAD_REQUEST)
+    
+@api_view(["GET"])
+def is_game_owned(request, game_id):
+    client = Client.objects.filter(user=request.user).first()
+    if (client is not None):
+        game = Game.objects.filter(id=game_id, client=client).first()
+        if (game is not None):
+            return Response({'is_owned': True})
+        else:
+            return Response({'is_owned': False})
+    else:
+        return Response({'is_owned': True})

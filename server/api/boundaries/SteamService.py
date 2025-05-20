@@ -2,9 +2,10 @@ import random
 import urllib.request, json
 import dateutil.parser
 from decimal import Decimal
+from random import sample
 import os
 
-from api.models import Genre
+from api.models import Genre, Game
 
 class SteamService():
 	def get_steam_game(request, id):
@@ -98,7 +99,7 @@ class SteamService():
 
 	def get_steam_game_for_display(request, id):
 
-		url = "https://store.steampowered.com/api/appdetails?appids=" + str(id)
+		url = "https://store.steampowered.com/api/appdetails??cc=LT&appids=" + str(id)
 
 		with urllib.request.urlopen(url) as response:
 			game_json = response.read()
@@ -127,7 +128,6 @@ class SteamService():
 					name = genre
 				)
 			genre_ids.append(new_genre.id)
-
 		parsed_game_data = {
 			"name": game_data['name'],
 			"description": game_data['short_description'],
@@ -141,4 +141,12 @@ class SteamService():
 		}
 
 		return parsed_game_data
+	
+	def get_popular_steam_games():
+		game_list = []
+		pks = Game.objects.filter(client_visibility=True).values_list('pk', flat=True)
+		random_pks = sample(list(pks), 3)
+		for random_pk in random_pks:
+			game_list.append(Game.objects.get(pk=random_pk))
+		return game_list
 	    

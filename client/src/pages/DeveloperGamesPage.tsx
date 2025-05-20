@@ -16,6 +16,7 @@ function DeveloperGamesPage() {
 
 	const [gameToBeDeleted, setGameToBeDeleted] = useState<GameToBeDeleted | null>();
 	const [deletePopupOpen, setDeletePopupOpen] = useState(false);
+	const [deletionDenyMessage, setDeletionDenyMessage] = useState(false);
 	const [gameDeletedPopupOpen, setGameDeletedPopupOpen] = useState(false);
 	const [developer, setDeveloper] = useState<developerType>();
 	const [developerGames, setDeveloperGames] = useState<gameType[]>([]);
@@ -59,7 +60,15 @@ function DeveloperGamesPage() {
 	}
 
 	async function deleteGame(id: number) {
-		await DjangoBackend.delete(`/games/${id}/`);
+		try {
+			await DjangoBackend.delete(`/games/${id}/`);
+		}
+		catch {
+			closeGameDeletionPopup();
+			setDeletionDenyMessage(true);
+			return;
+		}
+
 		closeGameDeletionPopup();
 		refresh();
 		setGameDeletedPopupOpen(true);
@@ -149,6 +158,15 @@ function DeveloperGamesPage() {
 						<DialogPanel className="w-lg space-y-4 border bg-gray-400 p-12 flex items-center flex-col">
 							<DialogTitle className="font-bold">Game Deleted</DialogTitle>
 							<button data-autofocus onClick={() => setGameDeletedPopupOpen(false)} className="px-3 py-1 border bg-gray-500 rounded-md cursor-pointer mt-4">Close</button>
+						</DialogPanel>
+					</div>
+				</Dialog>
+				<Dialog open={deletionDenyMessage} onClose={() => setDeletionDenyMessage(false)}>
+					<div className="fixed inset-0 flex w-screen items-center justify-center p-4 z-10">
+						<DialogPanel className="w-lg space-y-4 border bg-gray-400 p-12 flex items-center flex-col">
+							<DialogTitle className="font-bold">Error</DialogTitle>
+							<Description>Could not delete game as it has been ordered by a user(s).</Description>
+							<button data-autofocus onClick={() => setDeletionDenyMessage(false)} className="px-3 py-1 border bg-gray-500 rounded-md cursor-pointer mt-4">Close</button>
 						</DialogPanel>
 					</div>
 				</Dialog>

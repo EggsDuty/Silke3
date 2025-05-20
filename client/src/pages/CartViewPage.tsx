@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../components/api/AuthProvider";
 
-import { developerSchema, developerType, gameType, gamesSchema } from "../components/types";
+import { gameType, gamesSchema } from "../components/types";
 
-import { PencilSquareIcon, TrashIcon, CheckIcon, XMarkIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
-import { Description, Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { TrashIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router";
 import { DjangoBackend } from "../components/api/axios";
 
@@ -53,12 +52,8 @@ function CartViewPage() {
         }
     }, [gameToBeDeleted]);
 
-    function openGameEditPage(id: number) {
-        navigate(`/developer/games/${id}/edit`);
-    }
-
-    function openAddGamePage() {
-        navigate(`/developer/games/create`);
+    function openOrderPage() {
+        navigate(`/checkout`);
     }
 
    // function refresh() {
@@ -130,7 +125,7 @@ function CartViewPage() {
                                     <td  className="border px-2 py-1 text-right">All price:</td>
                                     <td  className="border px-2 py-1">{price}</td>
                                     <td>
-                                        <div className="flex flex-row border font-bold text-gray-300 bg-black/60 rounded-md px-4 py-1 my-3 mr-2 ml-3 cursor-pointer">
+                                        <div className="flex flex-row border font-bold text-gray-300 bg-black/60 rounded-md px-4 py-1 my-3 mr-2 ml-3 cursor-pointer" onClick={() => openOrderPage()}>
                                             <p className="mx-auto align-middle inline-block font-mono text-lg">Pay </p>
                                         </div>    
                                     </td>

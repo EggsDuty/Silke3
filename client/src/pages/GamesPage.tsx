@@ -45,7 +45,7 @@ function GamesPage() {
                             <tr key={game.id}>
                                 <td className="border py-1" style={{maxWidth: "150px"}}><center><img src={game.image && game.image !== '' ? game.image : "/placeholder.png"}></img></center></td>
                                 <td onClick={() => openGamePage(game.id)} className="border px-2 py-1"><center><span className="text-purple-300 hover:text-purple-200 cursor-pointer">{game.name}</span></center></td>
-                                <td className="border px-2 py-1"><center>{game.price}</center></td>
+                                <td className="border px-2 py-1"><center>{game.price} €</center></td>
                             </tr>
                         ))}
                     </tbody>
